@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 
+import { SessionService } from './core/auth/session.service';
 import { FEATURE_FLAGS } from './core/feature-flags';
 
 export const routes: Routes = [
@@ -37,9 +38,16 @@ export const routes: Routes = [
           import('./pages/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
-        path: 'crm',
-        loadComponent: () => import('./pages/crm/crm.component').then((m) => m.CrmComponent),
+        path: 'marketing',
+        loadComponent: () => import('./pages/marketing/marketing.component').then((m) => m.MarketingComponent),
       },
+      {
+        path: 'atividades',
+        loadComponent: () =>
+          import('./pages/atividades/atividades.component').then((m) => m.AtividadesComponent),
+      },
+      // Endereço antigo do menu "CRM" (virou Atividades).
+      { path: 'crm', redirectTo: 'atividades', pathMatch: 'full' },
       {
         path: 'leads',
         loadComponent: () => import('./pages/leads/leads.component').then((m) => m.LeadsComponent),
@@ -93,6 +101,13 @@ export const routes: Routes = [
           import('./pages/configuracoes/configuracoes.component').then(
             (m) => m.ConfiguracoesComponent,
           ),
+      },
+      {
+        path: 'motivos-de-perda',
+        // Gerente e vendedor não veem o relatório (o backend também recusa).
+        canActivate: [() => inject(SessionService).profile() === 'TENANT_ADMIN' || inject(Router).createUrlTree(['/dashboard'])],
+        loadComponent: () =>
+          import('./pages/motivos-de-perda/motivos-de-perda.component').then((m) => m.MotivosDePerdaComponent),
       },
       {
         path: 'motivos',

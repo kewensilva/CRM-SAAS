@@ -14,6 +14,13 @@
   <p *ngIf="loading()">Carregando...</p>
   <p class="dashboard__error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
 
+  @if (indicators(); as data) {
+    <app-opportunity-cards [data]="data" (selected)="openLeadIds($event)" />
+  }
+  @if (indicatorsError()) {
+    <p class="dashboard__error">{{ indicatorsError() }}</p>
+  }
+
   <div class="dashboard__top" *ngIf="!loading() && !errorMessage()">
     <div class="dashboard__cards">
       <div
@@ -68,4 +75,8 @@
       }
     </div> 
   </div>
+
+  @if (!loading() && !errorMessage()) {
+    <app-stage-channel-tables [leads]="visibleLeads()" (selected)="openLeads($event)" />
+  }
 </div>

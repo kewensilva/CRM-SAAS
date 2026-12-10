@@ -1,6 +1,8 @@
 import { emailService } from "../../../shared/email/email.service";
 import { AuthorizationError, BusinessRuleError, NotFoundError } from "../../../shared/errors";
+import { emailConfig } from "../../../config/email";
 import { logger } from "../../../shared/logger/logger";
+import { settingsRepository } from "../../settings/repositories/settings.repository";
 import { tenantRepository } from "../../tenants/repositories/tenant.repository";
 import { userRepository } from "../../users/repositories/user.repository";
 import type { CreateSupportTicketDTO } from "../dto/create-support-ticket.dto";
@@ -10,18 +12,24 @@ import type { SupportTicket, SupportTicketWithAuthor } from "../types/support-ti
 // Vendedor (USER) só vê e reenvia os próprios chamados; Tenant Admin/Manager, os do tenant.
 const OWN_TICKETS_ONLY_PROFILES = ["USER"];
 
+const TYPE_LABELS: Record<SupportTicket["type"], string> = { ERRO: "Erro", SOLICITACAO: "Solicitação" };
+
 type Requester = { userId: string; tenantId: string; profile: string };
 
 // Envia o e-mail do chamado e registra o resultado. Nunca lança: o chamado já está salvo, e
 // falha no envio fica em emailError (visível na aba, com opção de reenviar).
 const deliver = async (ticket: SupportTicket, requester: Requester): Promise<SupportTicket> => {
-    const [tenant, user] = await Promise.all([
+    const [tenant, user, settings] = await Promise.all([
         tenantRepository.findById(requester.tenantId),
         userRepository.findById(ticket.createdByUserId),
+        settingsRepository.findByTenant(requester.tenantId),
     ]);
 
     try {
+        // E-mail do cliente configurado pelo analista = só ele recebe; vazio = atendimento CMB.
         await emailService.sendSupportTicketEmail({
+            to: settings?.supportEmail || emailConfig.supportTicketEmail,
+            typeLabel: TYPE_LABELS[ticket.type],
             ticketId: ticket.id,
             title: ticket.title,
             message: ticket.message,

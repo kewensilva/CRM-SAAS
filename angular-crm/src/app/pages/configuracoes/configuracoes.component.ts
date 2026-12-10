@@ -49,6 +49,7 @@ import {
   WidgetButtonIcon,
 } from '../../models/web-widget.model';
 import { GoogleAnalyticsSettingsComponent } from './google-analytics-settings/google-analytics-settings.component';
+import { SupportEmailSettingsComponent } from './support-email-settings/support-email-settings.component';
 
 type MessageFieldGroup = FormGroup<{
   key: FormControl<string>;
@@ -97,6 +98,7 @@ const apiErrorMessage = (error: unknown, fallback: string): string =>
   standalone: true,
   imports: [
     GoogleAnalyticsSettingsComponent,
+    SupportEmailSettingsComponent,
     MetaConnectionStatusComponent,
     ReactiveFormsModule,
     ClipboardModule,
@@ -181,6 +183,10 @@ export class ConfiguracoesComponent implements OnInit {
   // Idem — Budget x Investimento (feature Relatórios) também é parametrizado só pelo
   // Analista (ver budget module no backend).
   readonly canManageBudget = computed(() => this.session.isAnalystSession());
+  // E-mail dos chamados: Analista ou Owner dentro da base (o backend também exige).
+  readonly canManageSupportEmail = computed(
+    () => this.session.isAnalystSession() || this.session.isOwnerImpersonating(),
+  );
 
   readonly widgetForm;
   readonly widgetSaving = signal(false);

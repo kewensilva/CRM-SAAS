@@ -12,7 +12,17 @@ export const updateLeadSchema = z.object({
     name: z.string().trim().min(1, "Campo obrigatório.").optional(),
     email: z.string().trim().email("E-mail inválido.").optional(),
     phone: z.string().trim().optional(),
-    notes: z.string().trim().optional(),
+});
+
+const NOTE_MAX_LENGTH = 5000;
+
+// Nova observação: vira um item do histórico do Lead (o campo antigo único deixou de existir).
+export const createLeadNoteSchema = z.object({
+    content: z
+        .string({ error: "Campo obrigatório." })
+        .trim()
+        .min(1, "Escreva a observação.")
+        .max(NOTE_MAX_LENGTH, "Observação muito longa."),
 });
 
 // Exportação: a lista de leads já filtrada no front-end (mesmo filtro do Kanban) — o

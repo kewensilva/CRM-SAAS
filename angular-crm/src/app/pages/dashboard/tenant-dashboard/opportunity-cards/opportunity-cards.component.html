@@ -1,0 +1,32 @@
+<div class="opportunity-cards">
+  @for (pair of pairs(); track $index) {
+    <div class="opportunity-card">
+      @for (metric of pair; track metric.key) {
+        <button type="button" class="opportunity-metric" (click)="open(metric)">
+          <span class="opportunity-metric__head">
+            <span class="opportunity-metric__title">{{ metric.title }}</span>
+            <span
+              class="opportunity-metric__trend"
+              [class.opportunity-metric__trend--good]="metric.good === true"
+              [class.opportunity-metric__trend--bad]="metric.good === false"
+              [attr.aria-label]="metric.good === null ? 'Igual ao período anterior' : (metric.good ? 'Melhorou ' : 'Piorou ') + metric.percent + '% em relação ao período anterior'"
+            >
+              {{ metric.percent }}%
+              @if (metric.good !== null) {
+                <mat-icon>{{ metric.good ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+              }
+            </span>
+          </span>
+          <span class="opportunity-metric__value">{{ metric.value }}</span>
+          <span class="opportunity-metric__bar" aria-hidden="true">
+            <span
+              class="opportunity-metric__bar-fill"
+              [class.opportunity-metric__bar-fill--bad]="metric.good === false"
+              [style.width.%]="metric.barRatio * 100"
+            ></span>
+          </span>
+        </button>
+      }
+    </div>
+  }
+</div>

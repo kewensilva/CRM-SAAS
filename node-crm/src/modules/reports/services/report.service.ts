@@ -3,8 +3,8 @@ import { leadRepository } from "../../leads/repositories/lead.repository";
 import { QUALIFIED_LEAD_STATUSES } from "../../leads/constants/lead-qualification";
 import type { Lead } from "../../leads/types/lead.types";
 import type { BudgetChannelBreakdown, ChannelConversion, ReportFunnel, ReportSummary } from "../types/report.types";
-import { addMonths, monthLabel } from "./report-period";
-import type { ReportPeriod } from "./report-period";
+import { addMonths, monthLabel } from "../../../shared/helpers/report-period";
+import type { ReportPeriod } from "../../../shared/helpers/report-period";
 
 const toNumber = (value: unknown): number => Number(value ?? 0);
 

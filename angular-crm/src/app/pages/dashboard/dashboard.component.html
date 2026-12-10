@@ -1,4 +1,8 @@
-<app-owner-dashboard *ngIf="session.isOwner(); else tenantDashboard" />
-<ng-template #tenantDashboard>
+@if (session.isOwner()) {
+  <app-owner-dashboard />
+} @else if (session.isAnalystBase()) {
+  <!-- Analista logado ainda sem empresa escolhida: cards das empresas dele. -->
+  <app-analyst-home />
+} @else {
   <app-tenant-dashboard />
-</ng-template>
+}

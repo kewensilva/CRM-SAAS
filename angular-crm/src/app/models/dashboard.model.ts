@@ -37,19 +37,68 @@ export interface PlatformDashboardSummary {
 // Um card por empresa no Dashboard do Owner. Contagens pelo STATUS ATUAL do lead:
 // qualificado = Em andamento + Vendido + Perdido (quem foi vendido ou perdido continua
 // qualificado), perdido = Perdido, ganho = Vendido.
-export interface OwnerTenantCard {
+// O que aconteceu na empresa no mês (Painel do Dono): leads que entraram, qualificados pela 1ª
+// vez, ganhos e perdidos fechados no mês e os valores (R$).
+export interface OwnerMonthMetrics {
+  leads: number;
+  qualified: number;
+  won: number;
+  lost: number;
+  wonValue: number;
+  lostValue: number;
+}
+
+export interface OwnerMonthlyTenantCard {
   tenantId: string;
   name: string;
   domain: string;
   status: 'ACTIVE' | 'INACTIVE';
-  leadsCount: number;
-  qualifiedLeadsCount: number;
-  lostLeadsCount: number;
-  wonLeadsCount: number;
-  // Soma (R$) dos valores dos leads ganhos e perdidos: valor da negociação ou, se não houver,
-  // o valor orçado no lead.
-  wonValue: number;
-  lostValue: number;
+  current: OwnerMonthMetrics;
+  previous: OwnerMonthMetrics;
+}
+
+export interface OwnerTenantCardsSummary {
+  month: string;
+  previousMonth: string;
+  cards: OwnerMonthlyTenantCard[];
+}
+
+export interface StageChannelRow {
+  label: string;
+  leads: number;
+  qualified: number;
+  won: number;
+  lost: number;
+}
+
+export interface StageChannelTables {
+  stages: StageChannelRow[];
+  channels: StageChannelRow[];
+}
+
+export interface ClientUserActivityItem {
+  userId: string;
+  name: string;
+  email: string;
+  profile: 'TENANT_ADMIN' | 'MANAGER' | 'USER';
+  status: 'ACTIVE' | 'INACTIVE';
+  accessCount: number;
+  leadActionsCount: number;
+  lastActivityAt: string | null;
+}
+
+export interface ClientTenantActivityItem {
+  tenantId: string;
+  name: string;
+  accessCount: number;
+  leadActionsCount: number;
+  lastActivityAt: string | null;
+  users: ClientUserActivityItem[];
+}
+
+export interface ClientActivitySummary {
+  periodDays: number;
+  tenants: ClientTenantActivityItem[];
 }
 
 export interface AnalystActivityItem {
@@ -67,4 +116,25 @@ export interface AnalystActivityItem {
 export interface AnalystActivitySummary {
   periodDays: number;
   analysts: AnalystActivityItem[];
+}
+
+// Cards de oportunidades do Dashboard (GET /dashboard/opportunities).
+export type OpportunityIndicatorKey =
+  | 'newOpportunities'
+  | 'forgotten'
+  | 'withoutActivities'
+  | 'overdueActivities'
+  | 'activitiesToday'
+  | 'upcomingActivities';
+
+export interface OpportunityIndicatorValue {
+  current: number;
+  previous: number;
+  leadIds: string[];
+}
+
+export interface OpportunityIndicators {
+  startDate: string;
+  endDate: string;
+  indicators: Record<OpportunityIndicatorKey, OpportunityIndicatorValue>;
 }

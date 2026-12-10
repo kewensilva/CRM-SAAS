@@ -26,13 +26,27 @@
   </div>
 
   <section class="dashboard__section">
-    <div class="dashboard__section-header">
-      <h2>Empresas</h2>
-      <p class="dashboard__hint">
-        Leads de cada empresa. Qualificados incluem os que já foram vendidos ou perdidos. Os valores
-        de ganhos e perdas são os definidos na negociação ou, na falta deles, o valor orçado no
-        lead.
-      </p>
+    <div class="dashboard__section-header dashboard__section-header--row">
+      <div>
+        <h2>Empresas</h2>
+        <p class="dashboard__hint">
+          O que aconteceu em cada empresa ativa no mês: leads que entraram, que se qualificaram (foram
+          para Em andamento, Vendido ou Perdido pela primeira vez) e que foram ganhos ou perdidos. A %
+          compara com {{ previousMonthLabel() }}: flecha verde = melhorou, vermelha = piorou. Valores =
+          os da negociação ou, na falta deles, o orçado no lead.
+        </p>
+      </div>
+
+      <div class="month-picker" role="group" aria-label="Mês">
+        <button type="button" class="month-picker__button" aria-label="Mês anterior" (click)="changeMonth(-1)">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span class="month-picker__label">{{ monthLabel() }}</span>
+        <button type="button" class="month-picker__button" aria-label="Próximo mês" [disabled]="isCurrentMonth()"
+          (click)="changeMonth(1)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
     </div>
 
     <p *ngIf="tenantCardsLoading()">Carregando...</p>
@@ -40,44 +54,37 @@
 
     <div class="dashboard__section-content"
       *ngIf="!tenantCardsLoading() && !tenantCardsError() && tenantCards().length === 0">
-      <p>Nenhuma empresa cadastrada ainda.</p>
+      <p>Nenhuma empresa ativa.</p>
     </div>
 
-    <div class="tenant-cards" *ngIf="!tenantCardsLoading() && tenantCards().length > 0">
-      <article class="tenant-card" *ngFor="let card of tenantCards(); trackBy: trackByTenant">
-        <header class="tenant-card__header">
-          <div class="tenant-card__identity">
-            <h3 class="tenant-card__name">{{ card.name }}</h3>
-            <span class="tenant-card__domain">{{ card.domain }}</span>
-          </div>
-          <span class="tenant-card__status" [class.tenant-card__status--inactive]="card.status !== 'ACTIVE'">
-            {{ card.status === 'ACTIVE' ? 'Ativa' : 'Inativa' }}
-          </span>
-        </header>
-
-        <dl class="tenant-card__stats">
-          <div class="tenant-stat">
-            <dt>Total de leads</dt>
-            <dd>{{ card.leadsCount }}</dd>
-          </div>
-          <div class="tenant-stat tenant-stat--qualified" title="Inclui leads em andamento, vendidos e perdidos">
-            <dt>Qualificados</dt>
-            <dd>{{ card.qualifiedLeadsCount }}</dd>
-          </div>
-          <div class="tenant-stat tenant-stat--lost">
-            <dt>Perdidos</dt>
-            <dd>{{ card.lostLeadsCount }}</dd>
-            <dd class="tenant-stat__money">{{ formatCurrency(card.lostValue) }}</dd>
-          </div>
-          <div class="tenant-stat tenant-stat--won">
-            <dt>Ganhos</dt>
-            <dd>{{ card.wonLeadsCount }}</dd>
-            <dd class="tenant-stat__money">{{ formatCurrency(card.wonValue) }}</dd>
-          </div>
-        </dl>
-      </article>
-    </div>
+    <app-owner-month-cards *ngIf="!tenantCardsLoading() && !tenantCardsError() && tenantCards().length > 0"
+      [cards]="tenantCards()" [previousMonthLabel]="previousMonthLabel()" />
   </section>
+
+  <section class="dashboard__section">
+    <div class="dashboard__section-header dashboard__section-header--row">
+      <div>
+        <h2>Etapas e Canais</h2>
+        <p class="dashboard__hint">
+          Leads que entraram em {{ monthLabel() }} (o mesmo mês dos cards acima), pela etapa atual e pela
+          Fonte.
+        </p>
+      </div>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="tables-tenant">
+        <mat-label>Empresa</mat-label>
+        <mat-select [ngModel]="tablesTenantId()" (ngModelChange)="changeTablesTenant($event)">
+          <mat-option [value]="null">Todas as empresas</mat-option>
+          <mat-option *ngFor="let tenant of tenantOptions()" [value]="tenant.tenantId">{{ tenant.name }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <p class="dashboard__error" *ngIf="tablesError()">{{ tablesError() }}</p>
+    <app-stage-channel-tables *ngIf="tables() as tables" [tables]="tables" />
+  </section>
+
+  <app-client-activity [load]="loadClientActivity" />
 
   <section class="dashboard__section">
     <div class="dashboard__section-header dashboard__section-header--row">

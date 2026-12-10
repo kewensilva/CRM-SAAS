@@ -61,3 +61,16 @@
     color: #c62828;
   }
 }
+
+.empresas-page__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.empresas-page__search {
+  flex: 1;
+  min-width: 240px;
+  max-width: 420px;
+}

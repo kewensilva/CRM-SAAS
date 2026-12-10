@@ -1,0 +1,36 @@
+<section class="support-email">
+  <h2 class="support-email__title">E-mail dos chamados</h2>
+  <p class="support-email__hint">
+    Para onde vão os chamados abertos por este cliente. Só você (analista) e o Owner veem este campo.
+    @if (settings(); as current) {
+      Deixe vazio para enviar ao atendimento padrão ({{ current.defaultEmail }}). Preenchido, os chamados vão só para
+      este e-mail, sem cópia para o atendimento padrão.
+    }
+  </p>
+
+  @if (loading()) {
+    <p>Carregando...</p>
+  } @else {
+    <form (ngSubmit)="save()" novalidate class="support-email__form">
+      <mat-form-field appearance="fill" floatLabel="always" class="support-email__field">
+        <mat-label>E-mail que recebe os chamados</mat-label>
+        <input matInput type="email" [formControl]="email" [placeholder]="settings()?.defaultEmail ?? ''" />
+        @if (email.hasError('email')) {
+          <mat-error>Informe um e-mail válido.</mat-error>
+        }
+      </mat-form-field>
+
+      <button type="submit" mat-flat-button color="primary" [disabled]="saving()">
+        {{ saving() ? 'Salvando...' : 'Salvar' }}
+      </button>
+    </form>
+  }
+
+  @if (errorMessage()) {
+    <p class="support-email__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (successMessage()) {
+    <p class="support-email__success" role="status">{{ successMessage() }}</p>
+  }
+</section>

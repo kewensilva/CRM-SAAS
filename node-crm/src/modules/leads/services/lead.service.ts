@@ -4,7 +4,8 @@ import { companyRepository } from "../../companies/repositories/company.reposito
 import type { CreateLeadDTO, UpdateLeadDTO } from "../dto/create-lead.dto";
 import { leadRepository } from "../repositories/lead.repository";
 import { resolveLeadSource } from "../utils/lead-source";
-import type { Lead, LeadConversionData, LeadHistoryEntry, LeadWithDetails } from "../types/lead.types";
+import { leadNoteRepository } from "../repositories/lead-note.repository";
+import type { Lead, LeadConversionData, LeadHistoryEntry, LeadNoteEntry, LeadWithDetails } from "../types/lead.types";
 
 // Regra de visibilidade do Vendedor (USER): enxerga Leads em "Sem contato" (fila comum)
 // + os que ele mesmo é responsável. Usado tanto pra filtrar a listagem (listWithDetails)
@@ -100,6 +101,45 @@ const listHistory = async (
     return leadRepository.listHistoryByLead(id, tenantId);
 };
 
+const findVisibleLead = async (
+    id: string,
+    tenantId: string,
+    requestingUserId: string,
+    requestingProfile: string,
+): Promise<Lead> => {
+    const lead = await leadRepository.findByIdAndTenant(id, tenantId);
+
+    if (!lead || !isLeadVisibleToRequester(lead, requestingUserId, requestingProfile)) {
+        throw new NotFoundError("Lead não encontrado.");
+    }
+
+    return lead;
+};
+
+const listNotes = async (
+    id: string,
+    tenantId: string,
+    requestingUserId: string,
+    requestingProfile: string,
+): Promise<LeadNoteEntry[]> => {
+    await findVisibleLead(id, tenantId, requestingUserId, requestingProfile);
+
+    return leadNoteRepository.listByLead(id, tenantId);
+};
+
+// Cada "Salvar" com o campo preenchido vira um item novo do histórico — nada é sobrescrito.
+const addNote = async (
+    id: string,
+    tenantId: string,
+    content: string,
+    requestingUserId: string,
+    requestingProfile: string,
+): Promise<LeadNoteEntry> => {
+    await findVisibleLead(id, tenantId, requestingUserId, requestingProfile);
+
+    return leadNoteRepository.create({ tenantId, leadId: id, authorUserId: requestingUserId, content });
+};
+
 // Interface do módulo de Leads para o Integrador Google Ads (não expõe o repositório).
 const getConversionData = async (leadId: string, tenantId: string): Promise<LeadConversionData | null> => {
     const lead = await leadRepository.findForConversion(leadId, tenantId);
@@ -122,6 +162,8 @@ const getConversionData = async (leadId: string, tenantId: string): Promise<Lead
 };
 
 export const leadService = {
+    listNotes,
+    addNote,
     getConversionData,
     createLead,
     listLeadsByTenant,

@@ -1,160 +1,161 @@
-.opportunities-page {
+.opportunities {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  font-family: var(--font-sans);
-}
-
-.opportunities-page__search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background-color: #ffffff;
-  border-radius: 999px;
-  padding: 10px 20px;
-  max-width: 480px;
-}
-
-.opportunities-page__search-icon {
-  color: rgba(0, 0, 0, 0.4);
-}
-
-.opportunities-page__search-input {
-  border: none;
-  outline: none;
-  flex: 1;
-  font-family: var(--font-sans);
-  font-size: 14px;
-  color: rgba(0, 0, 0, 0.87);
-  background: transparent;
-
-  &::placeholder {
-    color: rgba(0, 0, 0, 0.4);
-  }
-}
-
-.opportunities-page__empty {
-  background-color: #ffffff;
-  border-radius: 12px;
-  padding: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  p {
-    margin: 0;
-    color: rgba(0, 0, 0, 0.6);
-    font-weight: 300;
-  }
-}
-
-.opportunities-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
+  font-family: var(--font-sans);
 }
 
-.opportunity-card {
+.opportunities__toolbar {
   display: flex;
-  background-color: #ffffff;
-  border-radius: 12px;
-  overflow: hidden;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
-.opportunity-card__bar {
-  width: 6px;
-  flex-shrink: 0;
-
-  &--SEM_CONTATO {
-    background-color: #607d8b;
-  }
-
-  &--NAO_ATENDE {
-    background-color: #f57c00;
-  }
-
-  &--EM_ANDAMENTO {
-    background-color: #1976d2;
-  }
-
-  &--VENDIDO {
-    background-color: #2e7d32;
-  }
-
-  &--PERDIDO {
-    background-color: #c62828;
-  }
-}
-
-.opportunity-card__content {
+.opportunities__search {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px 20px;
-}
-
-.opportunity-card__name {
-  margin: 0 0 4px;
-  font-weight: 600;
-  font-size: 16px;
-  color: rgba(0, 0, 0, 0.87);
-}
-
-.opportunity-card__field {
-  margin: 0;
+  min-width: 240px;
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  font-weight: 300;
+  padding: 0 14px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  color: rgba(0, 0, 0, 0.5);
+
+  &:focus-within {
+    box-shadow: inset 0 0 0 2px rgba(255, 149, 33, 0.7);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.87);
+  }
+}
+
+.opportunities__export mat-icon {
+  margin-right: 4px;
+}
+
+.opportunities__error {
+  margin: 0;
+  color: #c62828;
+}
+
+.opportunities__hint {
+  margin: 0;
+  font-size: 13px;
   color: rgba(0, 0, 0, 0.6);
+}
+
+.opportunities__table-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 6px 18px -14px rgba(0, 0, 0, 0.4);
+}
+
+.opportunities-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    padding: 12px 10px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.7);
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  td {
+    padding: 10px;
+    color: rgba(0, 0, 0, 0.75);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    vertical-align: middle;
+  }
+
+  tbody tr:hover td {
+    background: rgba(255, 149, 33, 0.04);
+  }
+}
+
+.opportunities-table__row--selected td {
+  background: rgba(255, 149, 33, 0.08);
+}
+
+.opportunities-table__check {
+  width: 44px;
+}
+
+.opportunities-table__name {
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.87) !important;
+}
+
+.opportunities-table__nowrap {
+  white-space: nowrap;
+}
+
+.opportunities-table__link {
+  width: 64px;
+  text-align: center !important;
+}
+
+.opportunities-table__empty {
+  padding: 24px !important;
+  text-align: center;
+}
+
+.opportunities-table__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 
   mat-icon {
-    width: 18px;
-    height: 18px;
-    font-size: 18px;
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
     color: rgba(0, 0, 0, 0.4);
   }
 }
 
-.opportunity-card__value {
-  margin: 4px 0 0;
-  font-weight: 600;
-  font-size: 15px;
-  color: #2e7d32;
-}
-
-.opportunity-card__status {
-  align-self: flex-start;
-  margin-top: 8px;
-  padding: 4px 12px;
+.status-chip {
+  display: inline-block;
+  padding: 3px 10px;
   border-radius: 999px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
 
-  &--SEM_CONTATO {
-    background-color: #607d8b;
+  &--OPEN {
+    color: #ffffff;
+    background: var(--brand-gradient);
   }
 
-  &--NAO_ATENDE {
-    background-color: #f57c00;
+  &--WON {
+    color: #ffffff;
+    background: #2e7d32;
   }
 
-  &--EM_ANDAMENTO {
-    background-color: #1976d2;
-  }
-
-  &--VENDIDO {
-    background-color: #2e7d32;
-  }
-
-  &--PERDIDO {
-    background-color: #c62828;
+  &--LOST {
+    color: #ffffff;
+    background: #d64545;
   }
 }

@@ -18,6 +18,8 @@ leadRoutes.post("/leads", authenticate, tenantWrite, leadController.create);
 leadRoutes.get("/leads", authenticate, tenantWrite, leadController.list);
 leadRoutes.put("/leads/:id", authenticate, tenantWrite, leadController.update);
 leadRoutes.get("/leads/:id/history", authenticate, tenantWrite, leadController.history);
+leadRoutes.get("/leads/:id/notes", authenticate, tenantWrite, leadController.listNotes);
+leadRoutes.post("/leads/:id/notes", authenticate, tenantWrite, leadController.addNote);
 leadRoutes.post(
     "/leads/import",
     authenticate,

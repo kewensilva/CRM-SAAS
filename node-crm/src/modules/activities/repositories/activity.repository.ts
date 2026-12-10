@@ -34,6 +34,7 @@ const listByTenant = (
             ...(params.status ? { status: params.status } : {}),
         },
         orderBy: { dueDate: "asc" },
+        include: { responsible: { select: { name: true } } },
     });
 };
 

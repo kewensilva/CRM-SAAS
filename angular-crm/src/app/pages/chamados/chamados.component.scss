@@ -140,3 +140,33 @@
   display: flex;
   justify-content: flex-end;
 }
+
+.chamados-form__type {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.chamados-form__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.ticket__type {
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1565c0;
+  background-color: rgba(25, 118, 210, 0.1);
+  vertical-align: middle;
+
+  &--error {
+    color: #c62828;
+    background-color: rgba(198, 40, 40, 0.1);
+  }
+}

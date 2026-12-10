@@ -9,6 +9,7 @@ import {
   ImportLeadsResult,
   Lead,
   LeadHistoryEntry,
+  LeadNote,
   MoveLeadStatusPayload,
   MoveLeadStatusResult,
   UpdateLeadPayload,
@@ -39,6 +40,18 @@ export class LeadsService {
   update(id: string, payload: UpdateLeadPayload): Observable<Lead> {
     return this.http
       .put<ApiSuccessResponse<Lead>>(`${environment.apiUrl}/leads/${id}`, payload)
+      .pipe(map((response) => response.data));
+  }
+
+  notes(id: string): Observable<LeadNote[]> {
+    return this.http
+      .get<ApiSuccessResponse<LeadNote[]>>(`${environment.apiUrl}/leads/${id}/notes`)
+      .pipe(map((response) => response.data));
+  }
+
+  addNote(id: string, content: string): Observable<LeadNote> {
+    return this.http
+      .post<ApiSuccessResponse<LeadNote>>(`${environment.apiUrl}/leads/${id}/notes`, { content })
       .pipe(map((response) => response.data));
   }
 

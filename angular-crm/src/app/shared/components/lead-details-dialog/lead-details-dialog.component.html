@@ -1,131 +1,106 @@
 <h2 mat-dialog-title>{{ lead.name }}</h2>
 
 <div mat-dialog-content class="lead-details">
-  <form [formGroup]="form" class="lead-details__form">
-    <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
-      <mat-label>Nome</mat-label>
-      <input matInput formControlName="name" />
-    </mat-form-field>
-
-    <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
-      <mat-label>E-mail</mat-label>
-      <input matInput formControlName="email" />
-    </mat-form-field>
-
-    <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
-      <mat-label>Telefone</mat-label>
-      <input matInput formControlName="phone" />
-    </mat-form-field>
-
-    <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
-      <mat-label>Observações</mat-label>
-      <textarea matInput rows="3" formControlName="notes"></textarea>
-    </mat-form-field>
-
-    <button type="button" mat-flat-button color="primary" [disabled]="saving()" (click)="save()">
-      Salvar dados do lead
-    </button>
-  </form>
-
-  <div class="lead-details__row">
-    <span class="lead-details__label">Criado em</span>
-    <span class="lead-details__value">{{ lead.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
-  </div>
-
-  <div class="lead-details__row">
-    <span class="lead-details__label">Origem</span>
-    <span class="lead-details__value">{{ lead.source }}</span>
-  </div>
-
-  @if (utmSummary; as utm) {
-    <div class="lead-details__row">
-      <span class="lead-details__label">Fonte</span>
-      <span class="lead-details__value">{{ utm }}</span>
-    </div>
-  }
-
-  <div class="lead-details__row">
-    <span class="lead-details__label">Status</span>
-    <span class="lead-details__value">{{ statusLabel }}</span>
-  </div>
-
-  @if (lead.status === 'EM_ANDAMENTO' && !lead.deal) {
-    <div class="lead-details__row">
-      <span class="lead-details__label">Valor orçado</span>
-      <span class="lead-details__value">{{ formatValue(lead.budgetValue) }}</span>
-    </div>
-  }
-
-  @if (lead.deal) {
-    <form [formGroup]="valueForm" class="lead-details__form">
+  <div class="lead-details__column lead-details__column--data">
+    <form [formGroup]="form" class="lead-details__form">
       <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
-        <mat-label>Valor</mat-label>
-        <span matPrefix>R$&nbsp;</span>
-        <input matInput type="number" step="0.01" min="0" formControlName="value" />
+        <mat-label>Nome</mat-label>
+        <input matInput formControlName="name" />
       </mat-form-field>
-      <button type="button" mat-stroked-button [disabled]="saving()" (click)="saveDealValue()">
-        Salvar valor
-      </button>
 
-      @if (lead.status === 'PERDIDO') {
-        <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
-          <mat-label>Motivo da perda</mat-label>
-          <textarea matInput rows="2" formControlName="lostReason"></textarea>
-        </mat-form-field>
-        <button type="button" mat-stroked-button [disabled]="saving()" (click)="saveDealLostReason()">
-          Salvar motivo
-        </button>
-      }
+      <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
+        <mat-label>E-mail</mat-label>
+        <input matInput formControlName="email" />
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
+        <mat-label>Telefone</mat-label>
+        <input matInput formControlName="phone" />
+      </mat-form-field>
+
+      <button type="button" mat-flat-button color="primary" [disabled]="saving()" (click)="save()">
+        Salvar dados do lead
+      </button>
     </form>
 
-    @if (lead.status === 'VENDIDO') {
-      <div class="lead-details__row">
-        <span class="lead-details__label">Forma de pagamento</span>
-        <span class="lead-details__value">{{ paymentTypeLabel }}</span>
-      </div>
+    <div class="lead-details__row">
+      <span class="lead-details__label">Criado em</span>
+      <span class="lead-details__value">{{ lead.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+    </div>
 
-      @if (productLabel; as label) {
+    <div class="lead-details__row">
+      <span class="lead-details__label">Origem</span>
+      <span class="lead-details__value">{{ lead.source }}</span>
+    </div>
+
+    @if (utmSummary; as utm) {
+      <div class="lead-details__row">
+        <span class="lead-details__label">Fonte</span>
+        <span class="lead-details__value">{{ utm }}</span>
+      </div>
+    }
+
+    <div class="lead-details__row">
+      <span class="lead-details__label">Status</span>
+      <span class="lead-details__value">{{ statusLabel }}</span>
+    </div>
+
+    @if (lead.status === 'EM_ANDAMENTO' && !lead.deal) {
+      <div class="lead-details__row">
+        <span class="lead-details__label">Valor orçado</span>
+        <span class="lead-details__value">{{ formatValue(lead.budgetValue) }}</span>
+      </div>
+    }
+
+    @if (lead.deal) {
+      <form [formGroup]="valueForm" class="lead-details__form">
+        <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
+          <mat-label>Valor</mat-label>
+          <span matPrefix>R$&nbsp;</span>
+          <input matInput type="number" step="0.01" min="0" formControlName="value" />
+        </mat-form-field>
+        <button type="button" mat-stroked-button [disabled]="saving()" (click)="saveDealValue()">
+          Salvar valor
+        </button>
+
+        @if (lead.status === 'PERDIDO') {
+          <mat-form-field appearance="fill" floatLabel="always" class="lead-details__field">
+            <mat-label>Motivo da perda</mat-label>
+            <textarea matInput rows="2" formControlName="lostReason"></textarea>
+          </mat-form-field>
+          <button type="button" mat-stroked-button [disabled]="saving()" (click)="saveDealLostReason()">
+            Salvar motivo
+          </button>
+        }
+      </form>
+
+      @if (lead.status === 'VENDIDO') {
         <div class="lead-details__row">
-          <span class="lead-details__label">Produto</span>
-          <span class="lead-details__value">{{ label }}</span>
+          <span class="lead-details__label">Forma de pagamento</span>
+          <span class="lead-details__value">{{ paymentTypeLabel }}</span>
         </div>
+
+        @if (productLabel; as label) {
+          <div class="lead-details__row">
+            <span class="lead-details__label">Produto</span>
+            <span class="lead-details__value">{{ label }}</span>
+          </div>
+        }
       }
     }
-  }
 
-  @if (saveError()) {
-    <p class="lead-details__error">{{ saveError() }}</p>
-  }
-
-  @if (saved()) {
-    <p class="lead-details__success">Alterações salvas.</p>
-  }
-
-  <div class="lead-details__history">
-    <h3 class="lead-details__history-title">Histórico</h3>
-
-    @if (historyLoading()) {
-      <mat-spinner diameter="20" />
-    } @else if (history().length === 0) {
-      <p class="lead-details__value">Nenhum histórico registrado.</p>
-    } @else {
-      <ul class="lead-details__timeline">
-        @for (entry of history(); track entry.id) {
-          <li class="lead-details__timeline-item">
-            <div class="lead-details__timeline-status">
-              @if (entry.fromStatus) {
-                {{ statusLabelFor(entry.fromStatus) }} → {{ statusLabelFor(entry.toStatus) }}
-              } @else {
-                Lead criado ({{ statusLabelFor(entry.toStatus) }})
-              }
-            </div>
-            <div class="lead-details__timeline-meta">
-              {{ changedByLabel(entry) }} · {{ entry.changedAt | date: 'dd/MM/yyyy HH:mm' }}
-            </div>
-          </li>
-        }
-      </ul>
+    @if (saveError()) {
+      <p class="lead-details__error">{{ saveError() }}</p>
     }
+
+    @if (saved()) {
+      <p class="lead-details__success">Alterações salvas.</p>
+    }
+  </div>
+
+  <div class="lead-details__column lead-details__column--activity">
+    <app-lead-activities [lead]="lead" />
+    <app-lead-notes [leadId]="lead.id" />
   </div>
 </div>
 

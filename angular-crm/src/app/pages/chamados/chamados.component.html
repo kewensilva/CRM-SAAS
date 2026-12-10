@@ -4,11 +4,21 @@
   <section class="chamados-card">
     <h2 class="chamados-card__title">Abrir chamado</h2>
     <p class="chamados-card__hint">
-      Fale com o atendimento da CMB. O chamado é enviado para atendimento&#64;contentmarketingbrasil.com com a data de
-      abertura, e a resposta chega no seu e-mail.
+      Fale com o atendimento. O chamado é enviado com a data de abertura, e a resposta chega no seu e-mail.
     </p>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="chamados-form">
+      <div class="chamados-form__type">
+        <span class="chamados-form__label" id="ticket-type-label">Tipo do chamado</span>
+        <mat-button-toggle-group formControlName="type" aria-labelledby="ticket-type-label">
+          <mat-button-toggle value="ERRO">Erro</mat-button-toggle>
+          <mat-button-toggle value="SOLICITACAO">Solicitação</mat-button-toggle>
+        </mat-button-toggle-group>
+        @if (form.controls.type.touched && form.controls.type.invalid) {
+          <span class="chamados__error">Escolha se é um Erro ou uma Solicitação.</span>
+        }
+      </div>
+
       <mat-form-field appearance="fill" floatLabel="always" class="chamados-form__field">
         <mat-label>Título</mat-label>
         <input matInput formControlName="title" [maxlength]="titleMaxLength" placeholder="Ex.: Erro ao exportar leads" />
@@ -62,7 +72,10 @@
         @for (ticket of tickets(); track ticket.id) {
           <li class="ticket">
             <div class="ticket__header">
-              <span class="ticket__title">{{ ticket.title }}</span>
+              <span class="ticket__title">
+                <span class="ticket__type" [class.ticket__type--error]="ticket.type === 'ERRO'">{{ typeLabels[ticket.type] }}</span>
+                {{ ticket.title }}
+              </span>
               @if (ticket.emailSentAt) {
                 <span class="ticket__status ticket__status--sent">Enviado</span>
               } @else {

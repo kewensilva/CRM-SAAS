@@ -1,17 +1,26 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSelectModule } from '@angular/material/select';
 import { EMPTY, Subject, catchError, switchMap } from 'rxjs';
 
 import { DashboardService } from '../../../core/dashboard/dashboard.service';
 import {
   AnalystActivityItem,
-  OwnerTenantCard,
+  OwnerMonthlyTenantCard,
   PlatformDashboardSummary,
   PlatformTrendPoint,
+  StageChannelTables,
 } from '../../../models/dashboard.model';
+import { ClientActivityComponent } from '../../../shared/components/client-activity/client-activity.component';
 import { DonutSegment, OriginDonutChartComponent } from '../../../shared/components/origin-donut-chart/origin-donut-chart.component';
 import { SparklinePoint, TrendSparklineComponent } from '../../../shared/components/trend-sparkline/trend-sparkline.component';
+import { StageChannelTablesComponent } from '../tenant-dashboard/stage-channel-tables/stage-channel-tables.component';
+import { OwnerMonthCardsComponent } from './owner-month-cards/owner-month-cards.component';
+import { currentMonth, monthName, shiftMonth } from './owner-month.util';
 
 interface MetricCard {
   title: string;
@@ -78,7 +87,18 @@ const buildStatusSegments = (summary: PlatformDashboardSummary): DonutSegment[] 
 @Component({
   selector: 'app-owner-dashboard',
   standalone: true,
-  imports: [CommonModule, TrendSparklineComponent, OriginDonutChartComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatSelectModule,
+    TrendSparklineComponent,
+    OriginDonutChartComponent,
+    OwnerMonthCardsComponent,
+    StageChannelTablesComponent,
+    ClientActivityComponent,
+  ],
   templateUrl: './owner-dashboard.component.html',
   styleUrl: './owner-dashboard.component.scss',
 })
@@ -90,9 +110,24 @@ export class OwnerDashboardComponent implements OnInit {
 
   // Cada bloco carrega e falha de forma independente: um erro nos analistas, por exemplo,
   // não esconde os cards das empresas.
-  readonly tenantCards = signal<OwnerTenantCard[]>([]);
+  // Um só mês para os cards das empresas e para as tabelas Etapas/Canais.
+  readonly month = signal<string>(currentMonth());
+  readonly monthLabel = computed(() => monthName(this.month()));
+  readonly previousMonthLabel = computed(() => monthName(shiftMonth(this.month(), -1)));
+  readonly isCurrentMonth = computed(() => this.month() >= currentMonth());
+
+  readonly tenantCards = signal<OwnerMonthlyTenantCard[]>([]);
   readonly tenantCardsLoading = signal(true);
   readonly tenantCardsError = signal<string | null>(null);
+
+  // Empresa das tabelas Etapas/Canais (null = todas as empresas ativas).
+  readonly tablesTenantId = signal<string | null>(null);
+  readonly tables = signal<StageChannelTables | null>(null);
+  readonly tablesError = signal<string | null>(null);
+  readonly tenantOptions = computed(() =>
+    [...this.tenantCards()].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+  );
+  readonly loadClientActivity = (days: number) => this.dashboardService.getClientActivity(days);
 
   readonly periodOptions = PERIOD_OPTIONS;
   readonly periodDays = signal<number>(DEFAULT_PERIOD_DAYS);
@@ -103,15 +138,37 @@ export class OwnerDashboardComponent implements OnInit {
   // switchMap descarta a resposta de um período anterior ainda em voo, para uma consulta lenta
   // (ex.: 90 dias) não sobrescrever a do período escolhido depois.
   private readonly analystsPeriod$ = new Subject<number>();
+  private readonly cards$ = new Subject<string>();
+  private readonly tables$ = new Subject<{ month: string; tenantId: string | null }>();
   private readonly destroyRef = inject(DestroyRef);
 
   constructor(private readonly dashboardService: DashboardService) {}
 
   ngOnInit(): void {
     this.loadSummary();
-    this.loadTenantCards();
+    this.watchTenantCards();
+    this.watchTables();
     this.watchAnalysts();
     this.analystsPeriod$.next(this.periodDays());
+    this.cards$.next(this.month());
+    this.reloadTables();
+  }
+
+  changeMonth(delta: number): void {
+    const next = shiftMonth(this.month(), delta);
+
+    if (next > currentMonth()) {
+      return;
+    }
+
+    this.month.set(next);
+    this.cards$.next(next);
+    this.reloadTables();
+  }
+
+  changeTablesTenant(tenantId: string | null): void {
+    this.tablesTenantId.set(tenantId);
+    this.reloadTables();
   }
 
   changePeriod(days: number): void {
@@ -134,14 +191,6 @@ export class OwnerDashboardComponent implements OnInit {
     return Math.max(4, Math.round((analyst.accessCount / max) * 100));
   }
 
-  formatCurrency(value: number): string {
-    return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  }
-
-  trackByTenant(_index: number, card: OwnerTenantCard): string {
-    return card.tenantId;
-  }
-
   trackByAnalyst(_index: number, analyst: AnalystActivityItem): string {
     return analyst.analystId;
   }
@@ -160,17 +209,53 @@ export class OwnerDashboardComponent implements OnInit {
     });
   }
 
-  private loadTenantCards(): void {
-    this.dashboardService.getOwnerTenantCards().subscribe({
-      next: (cards) => {
-        this.tenantCards.set(cards);
+  private reloadTables(): void {
+    this.tables$.next({ month: this.month(), tenantId: this.tablesTenantId() });
+  }
+
+  // switchMap: trocar de mês rápido não deixa uma resposta antiga sobrescrever a nova.
+  private watchTenantCards(): void {
+    this.cards$
+      .pipe(
+        switchMap((month) => {
+          this.tenantCardsLoading.set(true);
+          this.tenantCardsError.set(null);
+
+          return this.dashboardService.getOwnerTenantCards(month).pipe(
+            catchError(() => {
+              this.tenantCardsError.set('Não foi possível carregar os dados das empresas.');
+              this.tenantCardsLoading.set(false);
+
+              return EMPTY;
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((summary) => {
+        this.tenantCards.set(summary.cards);
         this.tenantCardsLoading.set(false);
-      },
-      error: () => {
-        this.tenantCardsError.set('Não foi possível carregar os dados das empresas.');
-        this.tenantCardsLoading.set(false);
-      },
-    });
+      });
+  }
+
+  private watchTables(): void {
+    this.tables$
+      .pipe(
+        switchMap(({ month, tenantId }) => {
+          this.tablesError.set(null);
+
+          return this.dashboardService.getOwnerStageChannelTables(month, tenantId).pipe(
+            catchError(() => {
+              this.tablesError.set('Não foi possível carregar as tabelas de Etapas e Canais.');
+              this.tables.set(null);
+
+              return EMPTY;
+            }),
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((tables) => this.tables.set(tables));
   }
 
   // O erro é tratado dentro do switchMap: se escapasse, encerraria o fluxo e as próximas trocas

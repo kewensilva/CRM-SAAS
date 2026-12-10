@@ -5,6 +5,7 @@ export const MESSAGE_MAX_LENGTH = 5000;
 
 // A data do chamado é a de abertura (createdAt) — não vem do formulário.
 export const createSupportTicketSchema = z.object({
+    type: z.enum(["ERRO", "SOLICITACAO"], { error: "Escolha o tipo do chamado: Erro ou Solicitação." }),
     title: z
         .string({ error: "Campo obrigatório." })
         .trim()

@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit, ViewChild, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -11,26 +12,30 @@ import { SupportTicketsService } from '../../core/support-tickets/support-ticket
 import {
   SUPPORT_TICKET_MESSAGE_MAX_LENGTH,
   SUPPORT_TICKET_TITLE_MAX_LENGTH,
+  SUPPORT_TICKET_TYPE_LABELS,
   SupportTicket,
+  SupportTicketType,
   SupportTicketWithAuthor,
 } from '../../models/support-ticket.model';
 
 const apiErrorMessage = (error: unknown, fallback: string): string =>
   (error as { error?: { message?: string } })?.error?.message ?? fallback;
 
-// Aba Chamados: o usuário do cliente abre um chamado para o atendimento da CMB (o backend
-// grava e envia o e-mail para atendimento@contentmarketingbrasil.com). Vendedor vê só os
+// Aba Chamados: o usuário do cliente abre um chamado (Erro ou Solicitação). O backend grava e
+// envia o e-mail para o endereço configurado pelo analista ou, na falta dele, para o
+// atendimento da CMB. Vendedor vê só os
 // próprios chamados; Tenant Admin/Manager, todos da empresa (regra do backend).
 @Component({
   selector: 'app-chamados',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule],
+  imports: [DatePipe, ReactiveFormsModule, MatButtonModule, MatButtonToggleModule, MatFormFieldModule, MatIconModule, MatInputModule],
   templateUrl: './chamados.component.html',
   styleUrl: './chamados.component.scss',
 })
 export class ChamadosComponent implements OnInit {
   readonly titleMaxLength = SUPPORT_TICKET_TITLE_MAX_LENGTH;
   readonly messageMaxLength = SUPPORT_TICKET_MESSAGE_MAX_LENGTH;
+  readonly typeLabels = SUPPORT_TICKET_TYPE_LABELS;
 
   readonly tickets = signal<SupportTicketWithAuthor[]>([]);
   readonly loading = signal(true);
@@ -55,6 +60,7 @@ export class ChamadosComponent implements OnInit {
     readonly session: SessionService,
   ) {
     this.form = this.formBuilder.nonNullable.group({
+      type: this.formBuilder.control<SupportTicketType | null>(null, Validators.required),
       title: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(SUPPORT_TICKET_TITLE_MAX_LENGTH)]],
       message: [
         '',
@@ -73,19 +79,19 @@ export class ChamadosComponent implements OnInit {
       return;
     }
 
-    const { title, message } = this.form.getRawValue();
+    const { type, title, message } = this.form.getRawValue();
 
     this.submitting.set(true);
     this.formError.set(null);
     this.formSuccess.set(null);
 
-    this.supportTicketsService.create({ title: title.trim(), message: message.trim() }).subscribe({
+    this.supportTicketsService.create({ type: type as SupportTicketType, title: title.trim(), message: message.trim() }).subscribe({
       next: (ticket) => {
         this.submitting.set(false);
         this.formDirective?.resetForm();
         this.formSuccess.set(
           ticket.emailSentAt
-            ? 'Chamado enviado ao atendimento da CMB. A resposta chegará no seu e-mail.'
+            ? 'Chamado enviado ao atendimento. A resposta chegará no seu e-mail.'
             : 'Chamado registrado, mas o e-mail ao atendimento não foi enviado. Use "Reenviar" na lista abaixo.',
         );
         this.loadTickets();

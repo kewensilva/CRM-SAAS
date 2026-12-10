@@ -1,0 +1,260 @@
+.crm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  font-family: var(--font-sans);
+}
+
+.crm__error {
+  color: #c62828;
+}
+
+.crm__toolbar {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.crm__filter-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 999px;
+  padding: 8px 20px;
+  background-color: #ffffff;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.crm__filter-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.crm__cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.crm-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.crm-metric-card__title {
+  font-weight: 600;
+  font-size: 16px;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.crm-metric-card__value {
+  font-weight: 300;
+  font-size: 32px;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.crm__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.crm__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-weight: 600;
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.87);
+  }
+}
+
+.crm__section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.crm__section-subtitle {
+  display: inline-block;
+  font-weight: 400;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.crm__calendar-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.crm__nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.crm__nav-button,
+.crm__nav-today {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 10px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.75);
+  cursor: pointer;
+
+  &:hover {
+    border-color: rgba(255, 149, 33, 0.6);
+  }
+}
+
+.crm__nav-button {
+  width: 36px;
+}
+
+.crm__nav-today {
+  padding: 0 14px;
+}
+
+.crm-calendar__legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.crm-calendar__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+
+  &--leads {
+    background: #ff9521;
+  }
+
+  &--activities {
+    background: #1a4fb4;
+  }
+}
+
+// Mês: grade de 7 colunas (domingo a sábado). Semana: os 7 dias, maiores.
+.crm-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.crm-calendar__cell {
+  --lead-intensity: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  min-height: 96px;
+  padding: 8px;
+  border: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 149, 33, var(--lead-intensity));
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px rgba(255, 149, 33, 0.7);
+    outline: none;
+  }
+
+  &--outside {
+    opacity: 0.4;
+  }
+
+  &--today {
+    box-shadow: inset 0 0 0 2px #ff7a1a;
+  }
+}
+
+.crm-calendar--week .crm-calendar__cell {
+  min-height: 150px;
+}
+
+.crm-calendar__weekday {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.crm-calendar__day {
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.87);
+  line-height: 1.1;
+}
+
+.crm-calendar__counts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: auto;
+}
+
+.crm-calendar__count {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  &--leads {
+    color: #8a4300;
+  }
+
+  &--activities {
+    color: #1a4fb4;
+  }
+
+  &--zero {
+    color: rgba(0, 0, 0, 0.35);
+    font-weight: 400;
+  }
+}

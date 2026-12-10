@@ -2,6 +2,7 @@ export type SupportTicket = {
     id: string;
     tenantId: string;
     createdByUserId: string;
+    type: "ERRO" | "SOLICITACAO";
     title: string;
     message: string;
     emailSentAt: Date | null;

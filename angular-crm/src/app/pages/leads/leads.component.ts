@@ -1,4 +1,4 @@
-import { CdkDragDrop, DragDropModule, transferArrayItem } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDropList, DragDropModule, transferArrayItem } from '@angular/cdk/drag-drop';
 import { CdkScrollable } from '@angular/cdk/scrolling';
 import { Component, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +8,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { DealsService } from '../../core/deals/deals.service';
 import { LeadsService } from '../../core/leads/leads.service';
+import { LeadOriginBadgeComponent } from '../../shared/components/lead-origin-badge/lead-origin-badge.component';
 import { Lead, LeadStatus, MoveLeadStatusPayload } from '../../models/lead.model';
 import {
   AddLeadDialogComponent,
@@ -16,6 +17,7 @@ import {
   ImportLeadsDialogComponent,
 } from '../../shared/components/import-leads-dialog/import-leads-dialog.component';
 import {
+  LEAD_DETAILS_DIALOG_CONFIG,
   LeadDetailsDialogComponent,
   LeadDetailsDialogData,
 } from '../../shared/components/lead-details-dialog/lead-details-dialog.component';
@@ -51,8 +53,6 @@ const COLUMNS: KanbanColumn[] = [
   { status: 'PERDIDO', label: 'Perdido' },
 ];
 
-type LeadOriginIcon = 'instagram' | 'facebook' | 'meta' | 'site' | 'manual';
-
 @Component({
   selector: 'app-leads',
   standalone: true,
@@ -60,6 +60,7 @@ type LeadOriginIcon = 'instagram' | 'facebook' | 'meta' | 'site' | 'manual';
     DragDropModule,
     // Registra o quadro como área rolável: ao arrastar um card até a borda, o quadro rola junto.
     CdkScrollable,
+    LeadOriginBadgeComponent,
     MatButtonModule,
     MatDialogModule,
     MatIconModule,
@@ -130,29 +131,13 @@ export class LeadsComponent implements OnInit {
     this.board = board;
   }
 
+  // Mesma regra do backend (deal.service > moveLeadStatus): quem saiu de "Sem contato" não volta
+  // para lá — a coluna nem aceita o card. As demais aceitam qualquer lead aberto.
+  readonly canEnterColumn = (drag: CdkDrag<Lead>, drop: CdkDropList): boolean =>
+    drop.id !== 'leads-list-SEM_CONTATO' || drag.data?.status === 'SEM_CONTATO';
+
   isDragDisabled(lead: Lead): boolean {
     return lead.status === 'VENDIDO' || lead.status === 'PERDIDO';
-  }
-
-  // Selo de origem no canto do card. A plataforma (utmSource) vem antes da Origem: um lead do
-  // site com utmSource=instagram veio de um post/anúncio do Instagram, não é só "alguém no
-  // site". Lead da Meta sem plataforma (ex.: antigos ou de teste) fica com o selo genérico.
-  sourceIcon(lead: Lead): { kind: LeadOriginIcon; label: string } {
-    const platform = lead.utmSource?.toLowerCase();
-
-    if (platform === 'instagram') {
-      return { kind: 'instagram', label: 'Instagram' };
-    }
-    if (platform === 'facebook') {
-      return { kind: 'facebook', label: 'Facebook' };
-    }
-    if (lead.source === 'Meta') {
-      return { kind: 'meta', label: 'Facebook / Instagram' };
-    }
-    if (lead.source === 'Site') {
-      return { kind: 'site', label: 'Site' };
-    }
-    return { kind: 'manual', label: 'Cadastro manual' };
   }
 
   onDrop(event: CdkDragDrop<Lead[]>, targetStatus: LeadStatus): void {
@@ -308,6 +293,7 @@ export class LeadsComponent implements OnInit {
 
   showDetails(lead: Lead): void {
     this.dialog.open(LeadDetailsDialogComponent, {
+      ...LEAD_DETAILS_DIALOG_CONFIG,
       data: { lead } as LeadDetailsDialogData,
     });
   }

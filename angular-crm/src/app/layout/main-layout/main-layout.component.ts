@@ -1,6 +1,8 @@
-import { Component, OnInit, computed, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { MatIconModule } from '@angular/material/icon';
 
 import { AuthService } from '../../core/auth/auth.service';
@@ -12,11 +14,21 @@ interface MenuItem {
   label: string;
   route: string;
   icon: string;
+  // Submenu (ex.: Painel > CRM | Marketing). O item pai fica ativo em qualquer filho.
+  children?: { label: string; route: string }[];
 }
 
 const TENANT_BASE_MENU_ITEMS: MenuItem[] = [
-  { label: 'Painel', route: '/dashboard', icon: 'assets/icons/icon-line-alt.svg' },
-  { label: 'CRM', route: '/crm', icon: 'assets/icons/icon-group.svg' },
+  {
+    label: 'Painel',
+    route: '/dashboard',
+    icon: 'assets/icons/icon-line-alt.svg',
+    children: [
+      { label: 'CRM', route: '/dashboard' },
+      { label: 'Marketing', route: '/marketing' },
+    ],
+  },
+  { label: 'Atividades', route: '/atividades', icon: 'assets/icons/icon-calendar-add-fill.svg' },
   { label: 'Leads', route: '/leads', icon: 'assets/icons/icon-filter-alt.svg' },
   { label: 'Oportunidades', route: '/oportunidades', icon: 'assets/icons/icon-send.svg' },
   { label: 'Relatórios', route: '/relatorios', icon: 'assets/icons/icon-trophy.svg' },
@@ -26,9 +38,11 @@ const TENANT_BASE_MENU_ITEMS: MenuItem[] = [
 ];
 
 // Motivos e Cadastros são administrativos — só o Tenant Admin gerencia (Manager/User
-// só operam leads/negociações no dia a dia, ver permissions.md).
+// só operam leads/negociações no dia a dia, ver permissions.md). O relatório de motivos de
+// perda também: administrador, Analista e Owner dentro da base (todos entram como Tenant Admin).
 const TENANT_ADMIN_ONLY_ITEMS: MenuItem[] = [
   { label: 'Motivos', route: '/motivos', icon: 'assets/icons/icon-filter-alt.svg' },
+  { label: 'Motivos de perda', route: '/motivos-de-perda', icon: 'assets/icons/icon-filter-alt-fill.svg' },
   { label: 'Cadastros', route: '/cadastros', icon: 'assets/icons/icon-group.svg' },
   // Integrador de conversões RD Station / Bitrix24 → Google Ads (mesmo acesso do backend),
   // escondido enquanto a flag estiver desligada.
@@ -64,6 +78,19 @@ export class MainLayoutComponent implements OnInit {
   readonly isMobileMenuOpen = signal(false);
   readonly exitingTenant = signal(false);
 
+  // URL atual (inclusive após redirecionamentos) — decide o item ativo e o do submenu.
+  private readonly currentUrl = (() => {
+    const router = inject(Router);
+
+    return toSignal(
+      router.events.pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+        map((event) => event.urlAfterRedirects),
+      ),
+      { initialValue: router.url },
+    );
+  })();
+
   constructor(
     readonly session: SessionService,
     private readonly authService: AuthService,
@@ -79,6 +106,16 @@ export class MainLayoutComponent implements OnInit {
     if (this.session.mustChangePassword()) {
       this.router.navigateByUrl('/trocar-senha');
     }
+  }
+
+  isActive(route: string): boolean {
+    const url = this.currentUrl().split('?')[0];
+
+    return url === route || url.startsWith(`${route}/`);
+  }
+
+  isGroupActive(item: MenuItem): boolean {
+    return item.children ? item.children.some((child) => this.isActive(child.route)) : this.isActive(item.route);
   }
 
   toggleSidebar(): void {

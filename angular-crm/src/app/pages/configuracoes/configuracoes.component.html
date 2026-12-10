@@ -684,5 +684,9 @@
     </section>
 
     <app-google-analytics-settings />
+
+    @if (canManageSupportEmail()) {
+      <app-support-email-settings />
+    }
   }
 </div>

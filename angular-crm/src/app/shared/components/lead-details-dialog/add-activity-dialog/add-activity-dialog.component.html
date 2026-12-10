@@ -1,0 +1,46 @@
+<h2 mat-dialog-title>Nova atividade</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <div mat-dialog-content class="add-activity">
+    <mat-form-field appearance="fill" floatLabel="always">
+      <mat-label>Título da atividade</mat-label>
+      <input matInput formControlName="title" placeholder="Ex.: Retornar para o cliente" cdkFocusInitial />
+      @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+        <mat-error>Informe o título.</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="add-activity__row">
+      <mat-form-field appearance="fill" floatLabel="always">
+        <mat-label>Data</mat-label>
+        <input matInput type="date" formControlName="date" />
+      </mat-form-field>
+      <mat-form-field appearance="fill" floatLabel="always">
+        <mat-label>Hora</mat-label>
+        <input matInput type="time" formControlName="time" />
+      </mat-form-field>
+    </div>
+
+    @if (data.canChooseResponsible && users().length > 0) {
+      <mat-form-field appearance="fill" floatLabel="always">
+        <mat-label>Responsável</mat-label>
+        <mat-select formControlName="responsibleUserId">
+          @for (user of users(); track user.id) {
+            <mat-option [value]="user.id">{{ user.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="fill" floatLabel="always">
+      <mat-label>Observação</mat-label>
+      <textarea matInput rows="4" formControlName="notes" placeholder="O que combinar nesse contato"></textarea>
+    </mat-form-field>
+  </div>
+
+  <div mat-dialog-actions align="end">
+    <button type="button" mat-button mat-dialog-close>Cancelar</button>
+    <button type="submit" mat-flat-button color="primary">Adicionar atividade</button>
+  </div>
+</form>
+

@@ -10,7 +10,6 @@ export type Lead = {
     phone: string | null;
     status: LeadStatus;
     budgetValue: unknown;
-    notes: string | null;
     utmSource: string | null;
     utmMedium: string | null;
     utmCampaign: string | null;
@@ -25,6 +24,18 @@ export type Lead = {
 // "Origem" do Lead — calculada (não é coluna própria): Site (Web Widget), Meta ou
 // Manual (criado direto pela API/usuário). Ver lead.service.ts > withSource.
 export type LeadSource = "Site" | "Meta" | "Manual";
+
+// Item do histórico de observações (cada "Salvar" nos detalhes do Lead). author nulo =
+// integração ou observação migrada do antigo campo único.
+export type LeadNoteEntry = {
+    id: string;
+    tenantId: string;
+    leadId: string;
+    authorUserId: string | null;
+    content: string;
+    createdAt: Date;
+    author: { name: string } | null;
+};
 
 // O que o Integrador Google Ads precisa de um Lead para montar a conversão offline.
 export type LeadConversionData = {
@@ -45,6 +56,7 @@ export type LeadDeal = {
     paymentType: "UNICO" | "RECORRENTE";
     installments: number | null;
     productId: string | null;
+    createdAt: Date;
 };
 
 // Shape usado pelo Kanban de Leads (GET /leads) — Lead + Deal associado (se já

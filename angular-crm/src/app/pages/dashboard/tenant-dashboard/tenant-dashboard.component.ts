@@ -2,9 +2,12 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
+import { DashboardService } from '../../../core/dashboard/dashboard.service';
 import { LeadsService } from '../../../core/leads/leads.service';
+import { OpportunityIndicators } from '../../../models/dashboard.model';
 import { Lead, LeadStatus } from '../../../models/lead.model';
 import {
+  LEAD_DETAILS_DIALOG_CONFIG,
   LeadDetailsDialogComponent,
   LeadDetailsDialogData,
 } from '../../../shared/components/lead-details-dialog/lead-details-dialog.component';
@@ -15,7 +18,14 @@ import {
 import { LeadListDialogComponent, LeadListDialogData } from '../../../shared/components/lead-list-dialog/lead-list-dialog.component';
 import { DonutSegment, OriginDonutChartComponent } from '../../../shared/components/origin-donut-chart/origin-donut-chart.component';
 import { TrendSparklineComponent, SparklinePoint } from '../../../shared/components/trend-sparkline/trend-sparkline.component';
-import { EMPTY_LEADS_FILTER, LeadsFilterValue, matchesLeadFilter } from '../../../shared/utils/lead-filter.util';
+import {
+  EMPTY_LEADS_FILTER,
+  LeadsFilterValue,
+  matchesLeadFilter,
+  resolveDateRange,
+} from '../../../shared/utils/lead-filter.util';
+import { OpportunityCardsComponent } from './opportunity-cards/opportunity-cards.component';
+import { StageChannelTablesComponent } from './stage-channel-tables/stage-channel-tables.component';
 
 const QUALIFIED_STATUSES: LeadStatus[] = ['EM_ANDAMENTO', 'VENDIDO', 'PERDIDO'];
 const RECENT_LEADS_LIMIT = 8;
@@ -49,6 +59,27 @@ const ORIGIN_COLORS: Record<Lead['source'], string> = {
 };
 
 const dayKey = (date: Date): string => date.toISOString().slice(0, 10);
+
+const DEFAULT_PERIOD_DAYS = 14;
+
+// Data local do navegador em AAAA-MM-DD (o filtro escolhe dias do calendário, não instantes).
+const localDay = (date: Date): string =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+
+// Período dos cards de oportunidades a partir do filtro do Dashboard; sem datas, o backend usa
+// os últimos 14 dias. Só uma das datas: completa a outra com 14 dias / hoje.
+const indicatorRange = (filter: LeadsFilterValue): { startDate: string; endDate: string } | null => {
+  const { start, end } = resolveDateRange(filter);
+
+  if (!start && !end) {
+    return null;
+  }
+
+  const endDate = end ?? new Date();
+  const startDate = start ?? new Date(endDate.getTime() - (DEFAULT_PERIOD_DAYS - 1) * 24 * 60 * 60 * 1000);
+
+  return { startDate: localDay(startDate), endDate: localDay(endDate) };
+};
 
 // Valor monetário associado a um Lead: o valor final da negociação se já existe (Vendido/
 // Perdido), senão o valor orçado enquanto em andamento — nunca soma os dois.
@@ -138,7 +169,14 @@ const buildOriginSegments = (leads: Lead[]): DonutSegment[] => {
 @Component({
   selector: 'app-tenant-dashboard',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, TrendSparklineComponent, OriginDonutChartComponent],
+  imports: [
+    CommonModule,
+    MatDialogModule,
+    TrendSparklineComponent,
+    OriginDonutChartComponent,
+    OpportunityCardsComponent,
+    StageChannelTablesComponent,
+  ],
   templateUrl: './tenant-dashboard.component.html',
   styleUrl: './tenant-dashboard.component.scss',
 })
@@ -149,6 +187,9 @@ export class TenantDashboardComponent implements OnInit {
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);
   readonly periodLabel = signal('Últimos 14 dias');
+  readonly indicators = signal<OpportunityIndicators | null>(null);
+  readonly indicatorsError = signal<string | null>(null);
+  readonly visibleLeads = signal<Lead[]>([]);
 
   private allLeads: Lead[] = [];
   private filteredLeads: Lead[] = [];
@@ -156,11 +197,31 @@ export class TenantDashboardComponent implements OnInit {
 
   constructor(
     private readonly leadsService: LeadsService,
+    private readonly dashboardService: DashboardService,
     private readonly dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
     this.load();
+    this.loadIndicators();
+  }
+
+  private loadIndicators(): void {
+    this.indicatorsError.set(null);
+    this.dashboardService.getOpportunityIndicators(indicatorRange(this.filter)).subscribe({
+      next: (indicators) => this.indicators.set(indicators),
+      error: () => this.indicatorsError.set('Não foi possível carregar os indicadores de oportunidades.'),
+    });
+  }
+
+  openLeadIds(event: { title: string; leadIds: string[] }): void {
+    const ids = new Set(event.leadIds);
+
+    this.openLeads({ title: event.title, leads: this.allLeads.filter((lead) => ids.has(lead.id)) });
+  }
+
+  openLeads(event: { title: string; leads: Lead[] }): void {
+    this.dialog.open(LeadListDialogComponent, { data: { title: event.title, leads: event.leads } as LeadListDialogData });
   }
 
   private load(): void {
@@ -182,6 +243,7 @@ export class TenantDashboardComponent implements OnInit {
 
   private rebuildCards(): void {
     this.filteredLeads = this.allLeads.filter((lead) => matchesLeadFilter(lead, this.filter));
+    this.visibleLeads.set(this.filteredLeads);
     this.metricCards.set(buildMetricCards(this.filteredLeads));
     this.originSegments.set(buildOriginSegments(this.filteredLeads));
     this.recentLeadNames.set(this.filteredLeads.slice(0, RECENT_LEADS_LIMIT).map((lead) => lead.name));
@@ -229,6 +291,7 @@ export class TenantDashboardComponent implements OnInit {
         }
         this.filter = result;
         this.rebuildCards();
+        this.loadIndicators();
       });
   }
 
@@ -251,6 +314,6 @@ export class TenantDashboardComponent implements OnInit {
       return;
     }
 
-    this.dialog.open(LeadDetailsDialogComponent, { data: { lead } as LeadDetailsDialogData });
+    this.dialog.open(LeadDetailsDialogComponent, { ...LEAD_DETAILS_DIALOG_CONFIG, data: { lead } as LeadDetailsDialogData });
   }
 }

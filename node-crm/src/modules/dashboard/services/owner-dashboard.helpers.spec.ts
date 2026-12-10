@@ -1,5 +1,6 @@
+import type { ClientUserActivityRow } from "../../access-logs/repositories/access-log.repository";
 import type { AnalystActivityItem } from "../types/dashboard.types";
-import { buildTenantCards, sortAnalystsByActivity } from "./owner-dashboard.helpers";
+import { groupClientActivity, sortAnalystsByActivity } from "./owner-dashboard.helpers";
 
 const tenant = (id: string, name: string) => ({
     id,
@@ -19,57 +20,35 @@ const analyst = (overrides: Partial<AnalystActivityItem>): AnalystActivityItem =
     ...overrides,
 });
 
-describe("buildTenantCards", () => {
-    it("conta qualificados incluindo Vendido e Perdido, e separa ganhos e perdidos", () => {
-        const [card] = buildTenantCards(
-            [tenant("t1", "Delta")],
-            [
-                { tenantId: "t1", status: "NOVO", count: 4 },
-                { tenantId: "t1", status: "EM_ANDAMENTO", count: 3 },
-                { tenantId: "t1", status: "VENDIDO", count: 2 },
-                { tenantId: "t1", status: "PERDIDO", count: 1 },
-            ],
-        );
-
-        expect(card).toMatchObject({
-            leadsCount: 10,
-            qualifiedLeadsCount: 6,
-            wonLeadsCount: 2,
-            lostLeadsCount: 1,
-        });
+describe("groupClientActivity", () => {
+    const user = (overrides: Partial<ClientUserActivityRow>): ClientUserActivityRow => ({
+        userId: "u",
+        tenantId: "t1",
+        name: "U",
+        email: "u@cmb.dev",
+        profile: "USER",
+        status: "ACTIVE",
+        accessCount: 0,
+        leadActionsCount: 0,
+        lastActivityAt: null,
+        ...overrides,
     });
 
-    it("usa o valor da negociação e, na falta dele, o valor orçado do lead", () => {
-        const [card] = buildTenantCards(
-            [tenant("t1", "Delta")],
-            [],
-            [
-                { tenantId: "t1", status: "VENDIDO", dealValue: 0.1, budgetValue: 999 },
-                { tenantId: "t1", status: "VENDIDO", dealValue: null, budgetValue: 0.2 },
-                { tenantId: "t1", status: "VENDIDO", dealValue: 0, budgetValue: 50 },
-                { tenantId: "t1", status: "PERDIDO", dealValue: null, budgetValue: null },
-                { tenantId: "t1", status: "PERDIDO", dealValue: 150.5, budgetValue: null },
-            ],
-        );
-
-        expect(card.wonValue).toBe(0.3);
-        expect(card.lostValue).toBe(150.5);
-    });
-
-    it("não mistura empresas e inclui empresa sem leads com zeros", () => {
-        const cards = buildTenantCards(
+    it("soma os usuários de cada empresa e ordena empresas e usuários por atividade", () => {
+        const result = groupClientActivity(
             [tenant("t1", "Zeta"), tenant("t2", "Alfa"), tenant("t3", "Beta")],
             [
-                { tenantId: "t1", status: "NOVO", count: 5 },
-                { tenantId: "t3", status: "NOVO", count: 5 },
+                user({ userId: "1", tenantId: "t1", name: "Ana", accessCount: 1, lastActivityAt: new Date("2026-12-01") }),
+                user({ userId: "2", tenantId: "t1", name: "Bia", accessCount: 4, leadActionsCount: 2, lastActivityAt: new Date("2026-12-05") }),
+                user({ userId: "3", tenantId: "t3", name: "Caio", accessCount: 5 }),
             ],
-            [{ tenantId: "t1", status: "VENDIDO", dealValue: 100, budgetValue: null }],
         );
 
-        expect(cards.map((card) => card.name)).toEqual(["Beta", "Zeta", "Alfa"]);
-        expect(cards[0].wonValue).toBe(0);
-        expect(cards[1].wonValue).toBe(100);
-        expect(cards[2]).toMatchObject({ leadsCount: 0, qualifiedLeadsCount: 0, wonValue: 0, lostValue: 0 });
+        expect(result.map((item) => item.name)).toEqual(["Zeta", "Beta", "Alfa"]);
+        expect(result[0]).toMatchObject({ accessCount: 5, leadActionsCount: 2, lastActivityAt: new Date("2026-12-05") });
+        expect(result[0].users.map((item) => item.name)).toEqual(["Bia", "Ana"]);
+        expect(result[0].users[0]).not.toHaveProperty("tenantId");
+        expect(result[2]).toMatchObject({ accessCount: 0, users: [], lastActivityAt: null });
     });
 });
 

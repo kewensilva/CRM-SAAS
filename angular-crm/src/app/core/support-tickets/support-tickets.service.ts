@@ -4,7 +4,7 @@ import { Observable, map } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiSuccessResponse } from '../../models/auth.model';
-import { SupportTicket, SupportTicketWithAuthor } from '../../models/support-ticket.model';
+import { SupportTicket, SupportTicketWithAuthor, SupportTicketType } from '../../models/support-ticket.model';
 
 @Injectable({ providedIn: 'root' })
 export class SupportTicketsService {
@@ -16,7 +16,7 @@ export class SupportTicketsService {
       .pipe(map((response) => response.data));
   }
 
-  create(data: { title: string; message: string }): Observable<SupportTicket> {
+  create(data: { type: SupportTicketType; title: string; message: string }): Observable<SupportTicket> {
     return this.http
       .post<ApiSuccessResponse<SupportTicket>>(`${environment.apiUrl}/support-tickets`, data)
       .pipe(map((response) => response.data));

@@ -1,0 +1,88 @@
+<div class="crm">
+  <div class="crm__toolbar">
+    <button type="button" class="crm__filter-button" (click)="openFilter()">
+      <img src="assets/icons/icon-filter-alt-fill.svg" alt="" class="crm__filter-icon" />
+      <span>Filtro</span>
+    </button>
+  </div>
+
+  <p *ngIf="loading()">Carregando...</p>
+  <p class="crm__error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+
+  <ng-container *ngIf="!loading() && !errorMessage()">
+    <div class="crm__cards">
+      <div class="crm-metric-card">
+        <span class="crm-metric-card__title">Total de interessados</span>
+        <span class="crm-metric-card__value">{{ totalInteressados() }}</span>
+      </div>
+
+      <div class="crm-metric-card">
+        <span class="crm-metric-card__title">Novas Oportunidades no mês atual</span>
+        <span class="crm-metric-card__value">{{ novasOportunidadesMesAtual() }}</span>
+      </div>
+
+      <div class="crm-metric-card">
+        <span class="crm-metric-card__title">Oportunidades no Mês anterior</span>
+        <span class="crm-metric-card__value">{{ oportunidadesMesAnterior() }}</span>
+      </div>
+    </div>
+
+    <div class="crm__section">
+      <div class="crm__section-header">
+        <div class="crm__section-title">
+          <h2>Métricas por data</h2>
+          <span class="crm__section-subtitle">{{ periodLabel() }}</span>
+        </div>
+
+        <div class="crm__calendar-controls">
+          <mat-button-toggle-group aria-label="Ver por" [value]="view()" (change)="setView($event.value)">
+            <mat-button-toggle value="week">Semana</mat-button-toggle>
+            <mat-button-toggle value="month">Mês inteiro</mat-button-toggle>
+          </mat-button-toggle-group>
+          <div class="crm__nav">
+            <button type="button" class="crm__nav-button" aria-label="Anterior" (click)="move(-1)">
+              <mat-icon>chevron_left</mat-icon>
+            </button>
+            <button type="button" class="crm__nav-today" (click)="goToday()">Hoje</button>
+            <button type="button" class="crm__nav-button" aria-label="Próximo" (click)="move(1)">
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="crm-calendar__legend">
+        <span><i class="crm-calendar__dot crm-calendar__dot--leads"></i> Leads que entraram</span>
+        <span><i class="crm-calendar__dot crm-calendar__dot--activities"></i> Atividades marcadas</span>
+      </div>
+
+      <div class="crm-calendar" [class.crm-calendar--week]="view() === 'week'">
+        @for (day of calendar(); track day.key) {
+          <button
+            type="button"
+            class="crm-calendar__cell"
+            [class.crm-calendar__cell--outside]="!day.inPeriod"
+            [class.crm-calendar__cell--today]="day.isToday"
+            [style.--lead-intensity]="day.intensity"
+            [matTooltip]="dayTooltip(day)"
+            (click)="openDay(day)"
+          >
+            <span class="crm-calendar__weekday">{{ day.weekday }}</span>
+            <span class="crm-calendar__day">{{ day.dayNumber }}</span>
+            <span class="crm-calendar__counts">
+              <span class="crm-calendar__count crm-calendar__count--leads" [class.crm-calendar__count--zero]="day.leads.length === 0">
+                {{ day.leads.length }} {{ day.leads.length === 1 ? 'lead' : 'leads' }}
+              </span>
+              <span
+                class="crm-calendar__count crm-calendar__count--activities"
+                [class.crm-calendar__count--zero]="day.activities.length === 0"
+              >
+                {{ day.activities.length }} {{ day.activities.length === 1 ? 'atividade' : 'atividades' }}
+              </span>
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  </ng-container>
+</div>

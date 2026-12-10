@@ -64,7 +64,10 @@ const escapeHtml = (value: string): string =>
         .replace(/'/g, "&#39;");
 
 type SupportTicketEmail = {
+    // Destino: o e-mail configurado para o cliente ou o atendimento padrão da CMB.
+    to: string;
     ticketId: string;
+    typeLabel: string;
     title: string;
     message: string;
     createdAt: Date;
@@ -80,13 +83,14 @@ const sendSupportTicketEmail = async (ticket: SupportTicketEmail): Promise<void>
     const message = escapeHtml(ticket.message).replace(/\n/g, "<br />");
 
     await sendEmail({
-        to: emailConfig.supportTicketEmail,
+        to: ticket.to,
         replyTo: ticket.userEmail,
-        subject: `[Chamado CRM] ${ticket.tenantName} — ${ticket.title}`,
+        subject: `[Chamado CRM - ${ticket.typeLabel}] ${ticket.tenantName} — ${ticket.title}`,
         html: `
             <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
                 <h2 style="color: #111;">${escapeHtml(ticket.title)}</h2>
                 <p style="color: #555; margin: 0 0 16px;">
+                    <strong>Tipo:</strong> ${escapeHtml(ticket.typeLabel)}<br />
                     <strong>Empresa:</strong> ${escapeHtml(ticket.tenantName)}<br />
                     <strong>Aberto por:</strong> ${escapeHtml(ticket.userName)} (${escapeHtml(ticket.userEmail)})<br />
                     <strong>Data:</strong> ${openedAt}

@@ -1,0 +1,132 @@
+// ---- Cards por empresa ----
+.tenant-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.tenant-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  background-color: #ffffff;
+}
+
+.tenant-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tenant-card__identity {
+  min-width: 0;
+}
+
+.tenant-card__name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.87);
+  overflow-wrap: anywhere;
+}
+
+.tenant-card__domain {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.tenant-card__stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+
+.tenant-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-left: 4px solid rgba(0, 0, 0, 0.25);
+  border-radius: 4px;
+  background-color: rgba(0, 0, 0, 0.03);
+
+  dt {
+    font-size: 12px;
+    font-weight: 400;
+    color: rgba(0, 0, 0, 0.6);
+  }
+
+  dd {
+    margin: 0;
+    color: rgba(0, 0, 0, 0.87);
+  }
+
+  &--qualified {
+    border-left-color: #1976d2;
+  }
+
+  &--lost {
+    border-left-color: #c62828;
+  }
+
+  &--won {
+    border-left-color: #2e7d32;
+  }
+}
+.tenant-stat__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tenant-stat__value {
+  font-size: 22px;
+  font-weight: 300;
+}
+
+// Valor (R$) abaixo da contagem de ganhos e perdidos.
+.tenant-stat__money {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.tenant-stat--lost .tenant-stat__money {
+  color: #b71c1c;
+}
+
+.tenant-stat--won .tenant-stat__money {
+  color: #1b5e20;
+}
+
+// Mesma leitura dos cards de oportunidades: verde = melhorou, vermelho = piorou.
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.5);
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+
+  &--good {
+    color: #2e7d32;
+  }
+
+  &--bad {
+    color: #c62828;
+  }
+}

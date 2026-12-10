@@ -1,0 +1,50 @@
+<section class="activities">
+  <div class="activities__head">
+    <h3 class="activities__title">Atividades</h3>
+    <button type="button" mat-stroked-button [disabled]="busyId() === 'new'" (click)="openAdd()">
+      <mat-icon>add</mat-icon>
+      Adicionar atividade
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="activities__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="activities__hint">Carregando atividades...</p>
+  } @else {
+    <ul class="activities__list">
+      @for (activity of sorted(); track activity.id) {
+        @let state = badge(activity);
+        <li class="activity" [class.activity--closed]="!isOpen(activity)">
+          <span class="activity__badge activity__badge--{{ state.tone }}">{{ state.label }}</span>
+          <div class="activity__body">
+            <strong>{{ activity.title }}</strong>
+            <span class="activity__meta">
+              {{ activity.dueDate | date: 'dd/MM/yyyy HH:mm' }}
+              @if (activity.responsible?.name; as name) {
+                · {{ name }}
+              }
+            </span>
+            @if (activity.notes) {
+              <p class="activity__notes">{{ activity.notes }}</p>
+            }
+          </div>
+          @if (isOpen(activity)) {
+            <div class="activity__actions">
+              <button type="button" mat-flat-button color="primary" [disabled]="busyId() === activity.id" (click)="complete(activity)">
+                Concluir
+              </button>
+              @if (canCancel()) {
+                <button type="button" mat-button [disabled]="busyId() === activity.id" (click)="cancel(activity)">Cancelar</button>
+              }
+            </div>
+          }
+        </li>
+      } @empty {
+        <li class="activities__hint">Nenhuma atividade. Use "Adicionar atividade" para agendar um retorno.</li>
+      }
+    </ul>
+  }
+</section>

@@ -105,7 +105,7 @@ const buildWorkbook = async (
             lead.name,
             lead.phone ?? "",
             formatDate(lead.createdAt),
-            lead.notes ?? "",
+            lead.notes.map((note) => note.content).join(" | "),
             lead.responsible.name,
             STATUS_LABELS[lead.status] ?? lead.status,
             lead.deal ? formatDate(lead.deal.createdAt) : "",

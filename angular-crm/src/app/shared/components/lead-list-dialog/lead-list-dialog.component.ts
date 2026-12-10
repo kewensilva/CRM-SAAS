@@ -3,7 +3,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 import { Lead } from '../../../models/lead.model';
-import { LeadDetailsDialogComponent, LeadDetailsDialogData } from '../lead-details-dialog/lead-details-dialog.component';
+import { LEAD_DETAILS_DIALOG_CONFIG,
+  LeadDetailsDialogComponent, LeadDetailsDialogData } from '../lead-details-dialog/lead-details-dialog.component';
 
 export interface LeadListDialogData {
   title: string;
@@ -40,6 +41,6 @@ export class LeadListDialogComponent {
   }
 
   showDetails(lead: Lead): void {
-    this.dialog.open(LeadDetailsDialogComponent, { data: { lead } as LeadDetailsDialogData });
+    this.dialog.open(LeadDetailsDialogComponent, { ...LEAD_DETAILS_DIALOG_CONFIG, data: { lead } as LeadDetailsDialogData });
   }
 }

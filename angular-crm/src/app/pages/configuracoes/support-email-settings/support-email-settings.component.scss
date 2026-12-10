@@ -1,0 +1,51 @@
+// Mesmo visual dos demais cards de Configurações.
+.support-email {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 32px;
+  border-radius: 12px;
+  background-color: #ffffff;
+
+  @media (max-width: 600px) {
+    padding: 20px 16px;
+  }
+}
+
+.support-email__title {
+  margin: 0;
+  font-size: 20px;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.support-email__hint {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.6);
+  line-height: 1.5;
+}
+
+.support-email__form {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.support-email__field {
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+
+.support-email__form button {
+  margin-top: 8px;
+}
+
+.support-email__error {
+  margin: 0;
+  color: #c62828;
+}
+
+.support-email__success {
+  margin: 0;
+  color: #2e7d32;
+}

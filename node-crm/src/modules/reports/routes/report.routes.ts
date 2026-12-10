@@ -14,3 +14,19 @@ reportRoutes.get(
     authorize("TENANT_ADMIN", "MANAGER", "USER"),
     reportController.getSummary,
 );
+
+// Motivos de perda: só administrador do cliente — inclui o Analista e o Owner dentro da base,
+// que entram como TENANT_ADMIN. Gerente e vendedor não veem.
+reportRoutes.get(
+    "/reports/lost-reasons",
+    authenticate,
+    authorize("TENANT_ADMIN"),
+    reportController.getLostReasons,
+);
+
+reportRoutes.get(
+    "/reports/lost-reasons/export",
+    authenticate,
+    authorize("TENANT_ADMIN"),
+    reportController.exportLostReasons,
+);

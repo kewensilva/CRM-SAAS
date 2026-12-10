@@ -1,19 +1,26 @@
 import { accessLogRepository } from "../../access-logs/repositories/access-log.repository";
+import { analystRepository } from "../../analysts/repositories/analyst.repository";
 import { activityRepository } from "../../activities/repositories/activity.repository";
 import { dealRepository } from "../../deals/repositories/deal.repository";
 import { isQualifiedLeadStatus } from "../../leads/constants/lead-qualification";
+import { leadOwnerMetricsRepository } from "../../leads/repositories/lead-owner-metrics.repository";
 import { leadRepository } from "../../leads/repositories/lead.repository";
 import { tenantRepository } from "../../tenants/repositories/tenant.repository";
 import { userRepository } from "../../users/repositories/user.repository";
+import { NotFoundError } from "../../../shared/errors";
+import { addMonths, monthLabel, monthPeriod, todayInBrazil } from "../../../shared/helpers/report-period";
 import type {
     AnalystActivitySummary,
+    ClientActivitySummary,
     DashboardSummary,
     DashboardTrendPoint,
-    OwnerTenantCard,
+    OwnerTenantCardsSummary,
     PlatformDashboardSummary,
     PlatformTrendPoint,
+    StageChannelTables,
 } from "../types/dashboard.types";
-import { buildTenantCards, sortAnalystsByActivity } from "./owner-dashboard.helpers";
+import { groupClientActivity, sortAnalystsByActivity } from "./owner-dashboard.helpers";
+import { buildMonthlyTenantCards, buildStageChannelTables } from "./owner-tenant-metrics";
 
 const TREND_DAYS = 14;
 
@@ -138,15 +145,58 @@ const getPlatformSummary = async (): Promise<PlatformDashboardSummary> => {
     };
 };
 
-// Um card por empresa (Dashboard do Owner): total, qualificados, perdidos e ganhos.
-const getOwnerTenantCards = async (): Promise<OwnerTenantCard[]> => {
-    const [tenants, counts, closedLeads] = await Promise.all([
-        tenantRepository.list(),
-        leadRepository.countGroupedByTenantAndStatus(),
-        leadRepository.listClosedWithValues(),
-    ]);
+// Mês pedido (dia 1, UTC) ou o mês corrente em Brasília.
+const resolveMonth = (month?: Date): Date => month ?? new Date(`${todayInBrazil().slice(0, 7)}-01T00:00:00.000Z`);
 
-    return buildTenantCards(tenants, counts, closedLeads);
+const listActiveTenants = async () => (await tenantRepository.list()).filter((tenant) => tenant.status === "ACTIVE");
+
+// Cards por empresa ativa (Painel do Dono): o que aconteceu no mês e no mês anterior.
+const getOwnerTenantCards = async (month?: Date): Promise<OwnerTenantCardsSummary> => {
+    const current = resolveMonth(month);
+    const previous = addMonths(current, -1);
+    const tenants = await listActiveTenants();
+    const leads = await leadOwnerMetricsRepository.listForOwnerMetrics(tenants.map((tenant) => tenant.id));
+
+    return {
+        month: monthLabel(current),
+        previousMonth: monthLabel(previous),
+        cards: buildMonthlyTenantCards(tenants, leads, monthPeriod(current), monthPeriod(previous)),
+    };
+};
+
+// Tabelas Etapas/Canais dos leads que entraram no mês, somando as empresas ativas ou só a
+// empresa escolhida.
+const getOwnerStageChannelTables = async (month?: Date, tenantId?: string): Promise<StageChannelTables> => {
+    const tenants = await listActiveTenants();
+
+    if (tenantId && !tenants.some((tenant) => tenant.id === tenantId)) {
+        throw new NotFoundError("Empresa não encontrada.");
+    }
+
+    const period = monthPeriod(resolveMonth(month));
+    const leads = await leadOwnerMetricsRepository.listForOwnerMetrics(
+        tenantId ? [tenantId] : tenants.map((tenant) => tenant.id),
+    );
+
+    return buildStageChannelTables(
+        leads.filter((lead) => lead.createdAt >= period.start && lead.createdAt < period.endExclusive),
+    );
+};
+
+// Frequência dos clientes (administradores, gerentes e vendedores) por empresa ativa. Com
+// analystId, só as empresas que aquele analista atende (painel inicial do Analista).
+const getClientActivity = async (days: number, analystId?: string): Promise<ClientActivitySummary> => {
+    const since = new Date();
+    since.setDate(since.getDate() - days);
+
+    const accessibleIds = analystId ? new Set(await analystRepository.listAccessibleTenantIds(analystId)) : null;
+    const tenants = (await listActiveTenants()).filter((tenant) => !accessibleIds || accessibleIds.has(tenant.id));
+    const rows = await accessLogRepository.listClientActivity(
+        since,
+        tenants.map((tenant) => tenant.id),
+    );
+
+    return { periodDays: days, tenants: groupClientActivity(tenants, rows) };
 };
 
 // Frequência dos analistas nos últimos "days" dias (Dashboard do Owner).
@@ -163,5 +213,7 @@ export const dashboardService = {
     getSummary,
     getPlatformSummary,
     getOwnerTenantCards,
+    getOwnerStageChannelTables,
+    getClientActivity,
     getAnalystActivity,
 };

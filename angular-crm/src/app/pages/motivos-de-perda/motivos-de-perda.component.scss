@@ -1,0 +1,192 @@
+.lost {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-family: var(--font-sans);
+}
+
+.lost__toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lost__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.lost__hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.lost__filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lost__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.6);
+
+  input,
+  select {
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font: inherit;
+    color: rgba(0, 0, 0, 0.87);
+    background: #ffffff;
+  }
+}
+
+.lost__error {
+  margin: 0;
+  color: #c62828;
+}
+
+.lost__empty {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.lost__totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+
+  &--loading {
+    opacity: 0.6;
+  }
+}
+
+.total-card,
+.lost-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.lost-card {
+  gap: 16px;
+
+  &--loading {
+    opacity: 0.6;
+  }
+}
+
+.total-card__label {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.total-card__value {
+  font-size: 24px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.lost-card__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+// Barras horizontais de uma cor (uma série só), maior primeiro, valor escrito ao lado.
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-chart__row {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) 1fr 90px;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 0;
+  border-radius: 6px;
+
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.03);
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr 70px;
+
+    .bar-chart__label {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.bar-chart__label {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.87);
+  overflow-wrap: anywhere;
+}
+
+.bar-chart__track {
+  height: 14px;
+}
+
+.bar-chart__bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background-color: #1976d2;
+}
+
+.bar-chart__value {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.75);
+  text-align: right;
+}
+
+.lost-table__scroll {
+  overflow-x: auto;
+}
+
+.lost-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    text-align: left;
+    color: rgba(0, 0, 0, 0.87);
+  }
+
+  th {
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.lost-table__sub {
+  display: block;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.55);
+}

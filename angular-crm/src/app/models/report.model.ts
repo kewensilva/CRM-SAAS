@@ -45,3 +45,32 @@ export interface ReportSummary {
   cpv: number | null;
   funnel: ReportFunnel;
 }
+
+// Relatório de motivos de perda (GET /reports/lost-reasons).
+export interface LostReasonRow {
+  reason: string;
+  count: number;
+  percent: number;
+  value: number;
+}
+
+export interface LostLeadRow {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  sellerName: string;
+  reason: string;
+  value: number;
+  lostAt: string;
+}
+
+export interface LostReasonsReport {
+  startDate: string;
+  endDate: string;
+  totalLost: number;
+  totalValue: number;
+  sellers: { id: string; name: string }[];
+  reasons: LostReasonRow[];
+  leads: LostLeadRow[];
+}

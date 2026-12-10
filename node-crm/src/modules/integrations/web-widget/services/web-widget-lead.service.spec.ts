@@ -1,4 +1,5 @@
 import { leadAssignmentRepository } from "../../../leads/repositories/lead-assignment.repository";
+import { leadNoteRepository } from "../../../leads/repositories/lead-note.repository";
 import { leadRepository } from "../../../leads/repositories/lead.repository";
 import { webWidgetIntegrationRepository } from "../repositories/web-widget-integration.repository";
 import { webWidgetLogRepository } from "../repositories/web-widget-log.repository";
@@ -7,12 +8,14 @@ import { webWidgetLeadService } from "./web-widget-lead.service";
 import type { WebWidgetIntegration, WebWidgetSubmissionPayload } from "../types/web-widget-integration.types";
 
 jest.mock("../../../leads/repositories/lead.repository");
+jest.mock("../../../leads/repositories/lead-note.repository");
 jest.mock("../../../leads/repositories/lead-assignment.repository");
 jest.mock("../repositories/web-widget-integration.repository");
 jest.mock("../repositories/web-widget-log.repository");
 jest.mock("./repeat-submission-guard");
 
 const mockedLeadRepository = jest.mocked(leadRepository);
+const mockedLeadNoteRepository = jest.mocked(leadNoteRepository);
 const mockedLeadAssignmentRepository = jest.mocked(leadAssignmentRepository);
 const mockedIntegrationRepository = jest.mocked(webWidgetIntegrationRepository);
 const mockedLogRepository = jest.mocked(webWidgetLogRepository);
@@ -104,7 +107,7 @@ describe("webWidgetLeadService.processSubmission", () => {
         expect(mockedLogRepository.markProcessed).toHaveBeenCalledWith("log-1", "lead-1");
     });
 
-    it("leva a mensagem do formulário para as Observações e deduz a Fonte sem UTM", async () => {
+    it("leva a mensagem do formulário para o histórico de observações e deduz a Fonte sem UTM", async () => {
         mockedLeadRepository.findByTenantAndEmail.mockResolvedValue(null);
         mockedLeadRepository.create.mockResolvedValue({ id: "lead-1" } as never);
 
@@ -116,13 +119,15 @@ describe("webWidgetLeadService.processSubmission", () => {
         });
 
         expect(mockedLeadRepository.create).toHaveBeenCalledWith(
-            expect.objectContaining({
-                notes: "Mensagem enviada pelo site:\nMensagem: Quero um orçamento",
-                utmSource: "instagram",
-                utmMedium: "referral",
-            }),
+            expect.objectContaining({ utmSource: "instagram", utmMedium: "referral" }),
             null,
         );
+        expect(mockedLeadNoteRepository.create).toHaveBeenCalledWith({
+            tenantId: "tenant-1",
+            leadId: "lead-1",
+            authorUserId: null,
+            content: "Mensagem enviada pelo site:\nMensagem: Quero um orçamento",
+        });
     });
 
     it("UTM enviada pelo site tem prioridade sobre o referrer", async () => {

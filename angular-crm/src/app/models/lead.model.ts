@@ -19,6 +19,8 @@ export interface LeadDeal {
   paymentType: DealPaymentType;
   installments: number | null;
   productId: string | null;
+  // Quando o lead foi fechado (Vendido/Perdido).
+  createdAt: string;
 }
 
 export interface Lead {
@@ -31,7 +33,6 @@ export interface Lead {
   phone: string | null;
   status: LeadStatus;
   budgetValue: string | null;
-  notes: string | null;
   // Fonte do Lead (ver shared/utils/lead-source.util.ts) — capturada só na criação (UTM do
   // site ou plataforma do Meta Lead Ads), nunca editável.
   utmSource: string | null;
@@ -65,7 +66,17 @@ export interface UpdateLeadPayload {
   name?: string;
   email?: string;
   phone?: string;
-  notes?: string;
+}
+
+// Observação do histórico do Lead (cada "Salvar" vira um item). author nulo = integração
+// (ex.: mensagem do formulário do site) ou observação antiga migrada.
+export interface LeadNote {
+  id: string;
+  leadId: string;
+  authorUserId: string | null;
+  content: string;
+  createdAt: string;
+  author: { name: string } | null;
 }
 
 export interface CreateLeadPayload {

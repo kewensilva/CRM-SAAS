@@ -1,0 +1,199 @@
+.client-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px;
+  border-radius: 12px;
+  background-color: #ffffff;
+  font-family: var(--font-sans);
+}
+
+.client-activity__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.87);
+  }
+}
+
+.client-activity__hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.client-activity__error {
+  color: #c62828;
+}
+
+.client-activity__empty {
+  margin: 0;
+  color: rgba(0, 0, 0, 0.6);
+  font-weight: 300;
+
+  &--users {
+    padding: 8px 0 12px 44px;
+  }
+}
+
+.period-toggle {
+  display: inline-flex;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.period-toggle__button {
+  padding: 6px 14px;
+  border: 0;
+  background: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+
+  & + & {
+    border-left: 1px solid rgba(0, 0, 0, 0.2);
+  }
+
+  &--active {
+    background-color: #1976d2;
+    color: #ffffff;
+  }
+}
+
+.tenant-list,
+.user-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tenant-list {
+  container-type: inline-size;
+}
+
+.tenant-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.tenant-row,
+.user-row {
+  display: grid;
+  grid-template-columns: 32px minmax(160px, 1.2fr) minmax(160px, 1.4fr) 130px minmax(190px, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 0;
+  text-align: left;
+
+  @container (max-width: 760px) {
+    grid-template-columns: 32px 1fr;
+
+    & > :nth-child(n + 3) {
+      grid-column: 2;
+    }
+  }
+}
+
+.tenant-row {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(25, 118, 210, 0.04);
+  }
+}
+
+// Usuário: começa na 2ª coluna (alinhado ao nome da empresa, sem a flecha).
+.user-row {
+  padding: 8px 0;
+  border-top: 1px dashed rgba(0, 0, 0, 0.08);
+
+  .user-row__identity {
+    grid-column: 2;
+  }
+
+  @container (max-width: 760px) {
+    & > * {
+      grid-column: 2;
+    }
+  }
+}
+
+.tenant-row__chevron {
+  color: rgba(0, 0, 0, 0.54);
+}
+
+.tenant-row__name,
+.user-row__name {
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.tenant-row__users {
+  display: block;
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.tenant-row__bar {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bar-track {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background-color: #1976d2;
+}
+
+.tenant-row__metric {
+  font-size: 13px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.user-row__identity {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.user-row__email {
+  font-size: 12px;
+  font-weight: 300;
+  color: rgba(0, 0, 0, 0.6);
+  overflow-wrap: anywhere;
+}
+
+.user-row__badge {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b71c1c;
+  background-color: rgba(198, 40, 40, 0.12);
+}

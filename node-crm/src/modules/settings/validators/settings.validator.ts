@@ -10,3 +10,10 @@ export const updateSettingsSchema = z.object({
     primaryColor: hexColor.optional(),
     secondaryColor: hexColor.optional(),
 });
+
+// Vazio ("" ou null) = sem e-mail próprio: os chamados vão para o atendimento padrão da CMB.
+export const updateSupportEmailSchema = z.object({
+    supportEmail: z
+        .union([z.literal(""), z.null(), z.string().trim().toLowerCase().pipe(z.email("E-mail inválido."))])
+        .transform((value) => value || null),
+});

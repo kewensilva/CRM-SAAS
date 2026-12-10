@@ -1,0 +1,131 @@
+<div class="lost">
+  <div class="lost__toolbar">
+    <div>
+      <h1 class="lost__title">Motivos de perda</h1>
+      <p class="lost__hint">Leads perdidos no período (pela data em que foram para Perdido), agrupados pelo motivo.</p>
+    </div>
+
+    <form class="lost__filters" [formGroup]="filterForm" (submit)="$event.preventDefault()">
+      <label class="lost__field">
+        <span>De</span>
+        <input type="date" formControlName="startDate" [max]="filterForm.controls.endDate.value" />
+      </label>
+      <label class="lost__field">
+        <span>Até</span>
+        <input type="date" formControlName="endDate" [min]="filterForm.controls.startDate.value" />
+      </label>
+      <label class="lost__field">
+        <span>Vendedor</span>
+        <select formControlName="sellerId">
+          <option value="">Todos</option>
+          @for (seller of report()?.sellers ?? []; track seller.id) {
+            <option [value]="seller.id">{{ seller.name }}</option>
+          }
+        </select>
+      </label>
+      <button type="button" mat-flat-button color="primary" [disabled]="exporting() || !report()?.totalLost"
+        (click)="exportExcel()">
+        <mat-icon>download</mat-icon>
+        {{ exporting() ? 'Exportando...' : 'Exportar Excel' }}
+      </button>
+    </form>
+  </div>
+
+  @if (periodError()) {
+    <p class="lost__error" role="alert">{{ periodError() }}</p>
+  }
+  @if (errorMessage()) {
+    <p class="lost__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (loading() && !report()) {
+    <p>Carregando...</p>
+  }
+
+  @if (report(); as data) {
+    <div class="lost__totals" [class.lost__totals--loading]="loading()">
+      <div class="total-card">
+        <span class="total-card__label">Leads perdidos</span>
+        <span class="total-card__value">{{ data.totalLost }}</span>
+      </div>
+      <div class="total-card">
+        <span class="total-card__label">Valor perdido</span>
+        <span class="total-card__value">{{ formatCurrency(data.totalValue) }}</span>
+      </div>
+    </div>
+
+    @if (data.totalLost === 0) {
+      <section class="lost-card">
+        <p class="lost__empty">Nenhum lead perdido no período{{ sellerId() ? ' para este vendedor' : '' }}.</p>
+      </section>
+    } @else {
+      <section class="lost-card" [class.lost-card--loading]="loading()">
+        <h2 class="lost-card__title">Leads perdidos por motivo</h2>
+        <ul class="bar-chart" aria-label="Leads perdidos por motivo">
+          @for (row of data.reasons; track row.reason) {
+            <li class="bar-chart__row"
+              [matTooltip]="row.reason + ': ' + row.count + (row.count === 1 ? ' lead' : ' leads') + ' (' + row.percent + '%) · ' + formatCurrency(row.value)">
+              <span class="bar-chart__label">{{ row.reason }}</span>
+              <span class="bar-chart__track">
+                <span class="bar-chart__bar" [style.width.%]="barWidth(row.count)"></span>
+              </span>
+              <span class="bar-chart__value">{{ row.count }} · {{ row.percent }}%</span>
+            </li>
+          }
+        </ul>
+
+        <table class="lost-table">
+          <thead>
+            <tr>
+              <th scope="col">Motivo</th>
+              <th scope="col">Leads</th>
+              <th scope="col">% dos perdidos</th>
+              <th scope="col">Valor perdido</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of data.reasons; track row.reason) {
+              <tr>
+                <td>{{ row.reason }}</td>
+                <td>{{ row.count }}</td>
+                <td>{{ row.percent }}%</td>
+                <td>{{ formatCurrency(row.value) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="lost-card" [class.lost-card--loading]="loading()">
+        <h2 class="lost-card__title">Leads perdidos</h2>
+        <div class="lost-table__scroll">
+          <table class="lost-table">
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Vendedor</th>
+                <th scope="col">Motivo</th>
+                <th scope="col">Valor</th>
+                <th scope="col">Data da perda</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lead of data.leads; track lead.id) {
+                <tr>
+                  <td>
+                    {{ lead.name }}
+                    <span class="lost-table__sub">{{ lead.email ?? lead.phone ?? '' }}</span>
+                  </td>
+                  <td>{{ lead.sellerName }}</td>
+                  <td>{{ lead.reason }}</td>
+                  <td>{{ formatCurrency(lead.value) }}</td>
+                  <td>{{ lead.lostAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

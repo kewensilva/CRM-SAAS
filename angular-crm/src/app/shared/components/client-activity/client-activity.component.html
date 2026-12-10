@@ -1,0 +1,86 @@
+<section class="client-activity">
+  <div class="client-activity__header">
+    <div>
+      <h2>Frequência de clientes</h2>
+      <p class="client-activity__hint">
+        Acessos = logins dos administradores, gerentes e vendedores de cada empresa. Movimentações =
+        mudanças de status de leads feitas por eles. Clique na empresa para ver os usuários.
+      </p>
+    </div>
+
+    <div class="period-toggle" role="group" aria-label="Período">
+      @for (option of periodOptions; track option) {
+        <button type="button" class="period-toggle__button" [class.period-toggle__button--active]="option === periodDays()"
+          [attr.aria-pressed]="option === periodDays()" (click)="changePeriod(option)">
+          {{ option }} dias
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p>Carregando...</p>
+  } @else if (error()) {
+    <p class="client-activity__error">{{ error() }}</p>
+  } @else if (tenants().length === 0) {
+    <p class="client-activity__empty">Nenhuma empresa ativa.</p>
+  } @else {
+    <ul class="tenant-list">
+      @for (tenant of tenants(); track tenant.tenantId) {
+        @let open = expanded().has(tenant.tenantId);
+        <li class="tenant-item">
+          <button type="button" class="tenant-row" [attr.aria-expanded]="open" (click)="toggle(tenant.tenantId)">
+            <mat-icon class="tenant-row__chevron">{{ open ? 'expand_less' : 'expand_more' }}</mat-icon>
+            <span class="tenant-row__name">
+              {{ tenant.name }}
+              <span class="tenant-row__users">{{ tenant.users.length }} {{ tenant.users.length === 1 ? 'usuário' : 'usuários' }}</span>
+            </span>
+            <span class="tenant-row__bar" [attr.aria-label]="tenant.accessCount + ' acessos'">
+              <span class="bar-track"><span class="bar-fill" [style.width.%]="barWidth(tenant.accessCount)"></span></span>
+              <span class="tenant-row__metric">{{ tenant.accessCount }} acessos</span>
+            </span>
+            <span class="tenant-row__metric">{{ tenant.leadActionsCount }} movimentações</span>
+            <span class="tenant-row__metric">
+              @if (tenant.lastActivityAt) {
+                Última atividade: {{ tenant.lastActivityAt | date: 'dd/MM/yyyy HH:mm' }}
+              } @else {
+                Sem atividade registrada
+              }
+            </span>
+          </button>
+
+          @if (open) {
+            @if (tenant.users.length === 0) {
+              <p class="client-activity__empty client-activity__empty--users">Nenhum usuário cadastrado.</p>
+            } @else {
+              <ul class="user-list">
+                @for (user of tenant.users; track user.userId) {
+                  <li class="user-row">
+                    <span class="user-row__identity">
+                      <span class="user-row__name">
+                        {{ user.name }}
+                        @if (user.status !== 'ACTIVE') {
+                          <span class="user-row__badge">Inativo</span>
+                        }
+                      </span>
+                      <span class="user-row__email">{{ profileLabels[user.profile] }} · {{ user.email }}</span>
+                    </span>
+                    <span class="tenant-row__metric">{{ user.accessCount }} acessos</span>
+                    <span class="tenant-row__metric">{{ user.leadActionsCount }} movimentações</span>
+                    <span class="tenant-row__metric">
+                      @if (user.lastActivityAt) {
+                        Última atividade: {{ user.lastActivityAt | date: 'dd/MM/yyyy HH:mm' }}
+                      } @else {
+                        Sem atividade registrada
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

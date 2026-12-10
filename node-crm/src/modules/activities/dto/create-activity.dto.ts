@@ -5,10 +5,12 @@ export type CreateActivityDTO = {
     responsibleUserId: string;
     title: string;
     dueDate: Date;
+    notes?: string | undefined;
 };
 
 export type UpdateActivityDTO = {
     title?: string | undefined;
     dueDate?: Date | undefined;
     responsibleUserId?: string | undefined;
+    notes?: string | undefined;
 };

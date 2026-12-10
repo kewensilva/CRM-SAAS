@@ -1,0 +1,16 @@
+.add-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: min(440px, 80vw);
+}
+
+.add-activity mat-form-field {
+  width: 100%;
+}
+
+.add-activity__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}

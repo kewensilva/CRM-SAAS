@@ -15,6 +15,7 @@ export type LeadRawWithLogs = Lead & {
         paymentType: "UNICO" | "RECORRENTE";
         installments: number | null;
         productId: string | null;
+        createdAt: Date;
     } | null;
     webWidgetLogs: { id: string }[];
     metaLogs: { id: string }[];
@@ -28,6 +29,7 @@ export type LeadRawForExport = Lead & {
     webWidgetLogs: { id: string }[];
     metaLogs: { id: string }[];
     responsible: { name: string };
+    notes: { content: string }[];
 };
 
 // changedByUserId é nulo quando a criação vem de uma integração automática (Meta Lead
@@ -49,7 +51,6 @@ const create = (data: CreateLeadDTO, changedByUserId: string | null): Promise<Le
                 utmTerm: data.utmTerm ?? null,
                 utmContent: data.utmContent ?? null,
                 gclid: data.gclid ?? null,
-                notes: data.notes ?? null,
             },
         });
 
@@ -109,49 +110,6 @@ const listCreatedAtAndStatusAll = (): Promise<{ createdAt: Date; status: LeadSta
         where: { deletedAt: null },
         select: { createdAt: true, status: true },
     });
-};
-
-// Contagem de leads ativos agrupada por empresa e status, numa única consulta — alimenta os
-// cards por empresa do Dashboard do Owner.
-const countGroupedByTenantAndStatus = async (): Promise<
-    { tenantId: string; status: LeadStatus; count: number }[]
-> => {
-    const rows = await prisma.lead.groupBy({
-        by: ["tenantId", "status"],
-        where: { deletedAt: null },
-        _count: { _all: true },
-    });
-
-    return rows.map((row) => ({
-        tenantId: row.tenantId,
-        status: row.status,
-        count: row._count._all,
-    }));
-};
-
-// Leads fechados (Vendido/Perdido) com os dois valores que podem existir: o da negociação
-// (Deal.value, definido ao fechar) e o orçado no próprio lead (budgetValue, definido ao mover
-// para Em andamento). Só entram leads ativos; negociação excluída é ignorada. Alimenta o valor
-// de ganhos/perdas nos cards por empresa do Dashboard do Owner.
-const listClosedWithValues = async (): Promise<
-    { tenantId: string; status: LeadStatus; dealValue: number | null; budgetValue: number | null }[]
-> => {
-    const rows = await prisma.lead.findMany({
-        where: { deletedAt: null, status: { in: ["VENDIDO", "PERDIDO"] } },
-        select: {
-            tenantId: true,
-            status: true,
-            budgetValue: true,
-            deal: { select: { value: true, deletedAt: true } },
-        },
-    });
-
-    return rows.map((row) => ({
-        tenantId: row.tenantId,
-        status: row.status,
-        budgetValue: row.budgetValue?.toNumber() ?? null,
-        dealValue: row.deal && row.deal.deletedAt === null ? (row.deal.value?.toNumber() ?? null) : null,
-    }));
 };
 
 const findByTenantAndEmail = (tenantId: string, email: string): Promise<Lead | null> => {
@@ -235,6 +193,8 @@ const listByTenantWithLogs = (tenantId: string): Promise<LeadRawWithLogs[]> => {
                     paymentType: true,
                     installments: true,
                     productId: true,
+                    // Data em que o lead foi fechado (Vendido/Perdido) — coluna da lista de Oportunidades.
+                    createdAt: true,
                 },
             },
             // Só o log que criou o Lead define a origem — ver leads/utils/lead-source.ts.
@@ -272,6 +232,7 @@ const listByIdsAndTenantForExport = (tenantId: string, ids: string[]): Promise<L
             webWidgetLogs: { where: { status: "PROCESSED" }, take: 1, select: { id: true } },
             metaLogs: { where: { status: "PROCESSED" }, take: 1, select: { id: true } },
             responsible: { select: { name: true } },
+            notes: { orderBy: { createdAt: "asc" }, select: { content: true } },
         },
     }) as unknown as Promise<LeadRawForExport[]>;
 };
@@ -288,8 +249,6 @@ export const leadRepository = {
     countAll,
     countAllByStatus,
     listCreatedAtAndStatusAll,
-    countGroupedByTenantAndStatus,
-    listClosedWithValues,
     findByTenantAndEmail,
     update,
     updateContactInfo,

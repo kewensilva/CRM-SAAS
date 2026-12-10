@@ -1,5 +1,6 @@
 import { publishLeadEvent } from "../../../../shared/events/lead-events";
 import { leadAssignmentRepository } from "../../../leads/repositories/lead-assignment.repository";
+import { leadNoteRepository } from "../../../leads/repositories/lead-note.repository";
 import { leadRepository } from "../../../leads/repositories/lead.repository";
 import { webWidgetIntegrationRepository } from "../repositories/web-widget-integration.repository";
 import { webWidgetLogRepository } from "../repositories/web-widget-log.repository";
@@ -132,7 +133,7 @@ const processSubmission = async (payload: WebWidgetSubmissionPayload): Promise<v
     );
 
     // changedByUserId nulo: lead criado pela integração, sem usuário autenticado por trás.
-    // A mensagem do formulário vai para as Observações — é o que o vendedor vê no card.
+    // A mensagem do formulário vira a primeira observação do histórico do Lead (sem autor).
     const lead = await leadRepository.create(
         {
             tenantId: integration.tenantId,
@@ -142,10 +143,18 @@ const processSubmission = async (payload: WebWidgetSubmissionPayload): Promise<v
             phone: payload.phone,
             ...trafficSource,
             gclid: resolveGclid(payload.gclid, payload.pageUrl),
-            ...(message ? { notes: `Mensagem enviada pelo site:\n${message}` } : {}),
         },
         null,
     );
+
+    if (message) {
+        await leadNoteRepository.create({
+            tenantId: integration.tenantId,
+            leadId: lead.id,
+            authorUserId: null,
+            content: `Mensagem enviada pelo site:\n${message}`,
+        });
+    }
 
     await webWidgetLogRepository.markProcessed(log.id, lead.id);
     // Depois do log PROCESSED: é ele que define a Origem "Site" do Lead.

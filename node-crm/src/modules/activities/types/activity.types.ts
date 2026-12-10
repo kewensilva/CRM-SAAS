@@ -9,7 +9,10 @@ export type Activity = {
     title: string;
     dueDate: Date;
     status: ActivityStatus;
+    notes: string | null;
     createdAt: Date;
     updatedAt: Date;
     deletedAt: Date | null;
+    // Só na listagem: nome do responsável, para a tela mostrar sem outra consulta.
+    responsible?: { name: string };
 };

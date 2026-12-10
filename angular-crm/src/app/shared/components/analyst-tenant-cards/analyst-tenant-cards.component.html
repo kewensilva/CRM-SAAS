@@ -1,0 +1,29 @@
+@if (loading()) {
+  <p class="tenant-cards__hint">Carregando suas empresas...</p>
+} @else {
+  @if (errorMessage()) {
+    <p class="tenant-cards__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (tenants().length === 0 && !errorMessage()) {
+    <p class="tenant-cards__hint">Você ainda não tem acesso a nenhuma empresa. Peça ao Dono para vincular seu usuário.</p>
+  } @else {
+    <div class="tenant-cards">
+      @for (tenant of tenants(); track tenant.tenantId) {
+        <button
+          type="button"
+          class="tenant-card"
+          [disabled]="switching() !== null"
+          (click)="selectTenant(tenant.tenantId)"
+        >
+          <span class="icon-badge"><mat-icon>storefront</mat-icon></span>
+          <span class="tenant-card__name">{{ tenant.tenantName }}</span>
+          <span class="tenant-card__action">
+            {{ switching() === tenant.tenantId ? 'Entrando...' : 'Entrar' }}
+            <mat-icon>arrow_forward</mat-icon>
+          </span>
+        </button>
+      }
+    </div>
+  }
+}

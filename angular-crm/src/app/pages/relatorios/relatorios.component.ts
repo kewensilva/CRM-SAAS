@@ -6,7 +6,6 @@ import { EMPTY, catchError, switchMap, tap } from 'rxjs';
 
 import { ReportsService } from '../../core/reports/reports.service';
 import { ReportPeriod, ReportSummary } from '../../models/report.model';
-import { GoogleAnalyticsReportComponent } from './google-analytics-report/google-analytics-report.component';
 
 const MONTH_NAMES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -24,7 +23,7 @@ const defaultPeriod = (): ReportPeriod => {
 @Component({
   selector: 'app-relatorios',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, GoogleAnalyticsReportComponent],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './relatorios.component.html',
   styleUrl: './relatorios.component.scss',
 })
@@ -34,7 +33,7 @@ export class RelatoriosComponent {
     endDate: new FormControl(defaultPeriod().endDate, { nonNullable: true }),
   });
 
-  // Último período válido escolhido — alimenta o resumo e o bloco do Google Analytics.
+  // Último período válido escolhido — alimenta o resumo.
   readonly period = signal<ReportPeriod>(defaultPeriod());
   readonly periodError = signal<string | null>(null);
   readonly summary = signal<ReportSummary | null>(null);

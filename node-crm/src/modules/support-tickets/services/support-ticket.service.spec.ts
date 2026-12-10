@@ -1,11 +1,13 @@
 import { emailService } from "../../../shared/email/email.service";
 import { IntegrationError } from "../../../shared/errors";
+import { settingsRepository } from "../../settings/repositories/settings.repository";
 import { tenantRepository } from "../../tenants/repositories/tenant.repository";
 import { userRepository } from "../../users/repositories/user.repository";
 import { supportTicketRepository } from "../repositories/support-ticket.repository";
 import { supportTicketService } from "./support-ticket.service";
 
 jest.mock("../../../shared/email/email.service");
+jest.mock("../../settings/repositories/settings.repository");
 jest.mock("../../tenants/repositories/tenant.repository");
 jest.mock("../../users/repositories/user.repository");
 jest.mock("../repositories/support-ticket.repository");
@@ -21,6 +23,7 @@ const ticket = (overrides: Record<string, unknown> = {}) =>
         id: "ticket-1",
         tenantId: "tenant-1",
         createdByUserId: "seller-1",
+        type: "ERRO",
         title: "Erro ao exportar",
         message: "A planilha vem vazia desde ontem.",
         emailSentAt: null,
@@ -41,12 +44,28 @@ beforeEach(() => {
 });
 
 describe("supportTicketService.create", () => {
+    it("envia só para o e-mail configurado pelo analista quando existe", async () => {
+        jest.mocked(settingsRepository.findByTenant).mockResolvedValue({ supportEmail: "suporte@cliente.com" } as never);
+
+        await supportTicketService.create(SELLER, { type: "SOLICITACAO", title: "Novo campo", message: "Queremos um campo novo." });
+
+        expect(email.sendSupportTicketEmail).toHaveBeenCalledWith(
+            expect.objectContaining({ to: "suporte@cliente.com" }),
+        );
+    });
+
     it("salva o chamado com tenant/autor do token e envia o e-mail ao atendimento", async () => {
-        const result = await supportTicketService.create(SELLER, { title: "Erro ao exportar", message: "A planilha vem vazia." });
+        const result = await supportTicketService.create(SELLER, { type: "ERRO", title: "Erro ao exportar", message: "A planilha vem vazia." });
 
         expect(tickets.create).toHaveBeenCalledWith("tenant-1", "seller-1", expect.any(Object));
         expect(email.sendSupportTicketEmail).toHaveBeenCalledWith(
-            expect.objectContaining({ tenantName: "Agência Delta", userEmail: "v@delta.com", title: "Erro ao exportar" }),
+            expect.objectContaining({
+                to: "atendimento@contentmarketingbrasil.com",
+                typeLabel: "Erro",
+                tenantName: "Agência Delta",
+                userEmail: "v@delta.com",
+                title: "Erro ao exportar",
+            }),
         );
         expect(tickets.markEmailSent).toHaveBeenCalledWith("ticket-1");
         expect((result as { emailSentAt: Date | null }).emailSentAt).not.toBeNull();
@@ -55,7 +74,7 @@ describe("supportTicketService.create", () => {
     it("falha no e-mail não perde o chamado: grava o motivo e não lança", async () => {
         email.sendSupportTicketEmail.mockRejectedValue(new IntegrationError("Serviço de e-mail não configurado."));
 
-        const result = await supportTicketService.create(SELLER, { title: "Erro", message: "Algo deu errado aqui." });
+        const result = await supportTicketService.create(SELLER, { type: "ERRO", title: "Erro", message: "Algo deu errado aqui." });
 
         expect(tickets.create).toHaveBeenCalled();
         expect(tickets.markEmailFailed).toHaveBeenCalledWith("ticket-1", "Serviço de e-mail não configurado.");

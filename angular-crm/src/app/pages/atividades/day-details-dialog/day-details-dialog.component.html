@@ -1,0 +1,52 @@
+<h2 mat-dialog-title class="day__heading">{{ title }}</h2>
+
+<div mat-dialog-content class="day">
+  <section>
+    <h3 class="day__title">Atividades ({{ data.activities.length }})</h3>
+    <ul class="day__list">
+      @for (activity of data.activities; track activity.id) {
+        @let lead = leadOf(activity);
+        <li class="day__item">
+          <span class="day__time">{{ activity.dueDate | date: 'HH:mm' }}</span>
+          <div class="day__body">
+            <strong>{{ activity.title }}</strong>
+            <span>
+              {{ lead?.name ?? 'Lead' }}
+              @if (activity.responsible?.name; as name) {
+                · {{ name }}
+              }
+              · {{ statusLabels[activity.status] }}
+            </span>
+          </div>
+          @if (lead) {
+            <button type="button" mat-button (click)="openLead(lead)">Ver detalhes</button>
+          }
+        </li>
+      } @empty {
+        <li class="day__empty">Nenhuma atividade marcada para este dia.</li>
+      }
+    </ul>
+  </section>
+
+  <section>
+    <h3 class="day__title">Leads que entraram ({{ data.leads.length }})</h3>
+    <ul class="day__list">
+      @for (lead of data.leads; track lead.id) {
+        <li class="day__item">
+          <span class="day__time">{{ lead.createdAt | date: 'HH:mm' }}</span>
+          <div class="day__body">
+            <strong>{{ lead.name }}</strong>
+            <span>{{ lead.email || lead.phone || '—' }} · {{ lead.source }}</span>
+          </div>
+          <button type="button" mat-button (click)="openLead(lead)">Ver detalhes</button>
+        </li>
+      } @empty {
+        <li class="day__empty">Nenhum lead entrou neste dia.</li>
+      }
+    </ul>
+  </section>
+</div>
+
+<div mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Fechar</button>
+</div>

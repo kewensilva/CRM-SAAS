@@ -141,6 +141,37 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+
+  // Submenu (Painel > CRM | Marketing): recuado sob o item pai, com uma linha guia.
+  &__submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 4px 30px;
+    padding-left: 18px;
+    border-left: 2px solid rgba(255, 149, 33, 0.25);
+  }
+
+  &__subitem {
+    padding: 6px 10px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(0, 0, 0, 0.65);
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(255, 149, 33, 0.06);
+    }
+
+    &--active {
+      color: #b8600f;
+      font-weight: 700;
+      background-color: rgba(255, 149, 33, 0.1);
+    }
+  }
 }
 
 .main-layout__content {

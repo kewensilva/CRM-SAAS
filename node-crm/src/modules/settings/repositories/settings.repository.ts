@@ -19,7 +19,12 @@ const updateByTenant = (tenantId: string, data: UpdateSettingsDTO): Promise<Sett
     });
 };
 
+const updateSupportEmail = (tenantId: string, supportEmail: string | null): Promise<Settings> => {
+    return prisma.settings.update({ where: { tenantId }, data: { supportEmail } });
+};
+
 export const settingsRepository = {
     findByTenant,
     updateByTenant,
+    updateSupportEmail,
 };

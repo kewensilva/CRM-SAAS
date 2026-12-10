@@ -1,0 +1,33 @@
+<div class="tables">
+  @for (table of [{ title: 'Etapa', rows: stageRows() }, { title: 'Canais', rows: channelRows() }]; track table.title) {
+    <section class="table-card">
+      <table class="metric-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ table.title }}</th>
+            <th scope="col">Leads</th>
+            <th scope="col" title="Leads qualificados">LQ*</th>
+            <th scope="col">Ganhos</th>
+            <th scope="col">Perdidos</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.rows; track row.label) {
+            <tr [class.metric-table__row--clickable]="!!row.leads?.length" (click)="open(table.title, row)">
+              <td>{{ row.label }}</td>
+              <td>{{ row.count }}</td>
+              <td>{{ row.qualified }}</td>
+              <td>{{ row.won }}</td>
+              <td>{{ row.lost }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="metric-table__empty">Nenhum lead no período.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+  <p class="tables__hint">* LQ = leads qualificados (Em andamento, Vendido ou Perdido).</p>
+</div>

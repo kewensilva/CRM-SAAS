@@ -44,22 +44,71 @@ export type PlatformDashboardSummary = {
     tenantStatusBreakdown: { active: number; inactive: number };
 };
 
-// Um card por empresa no Dashboard do Owner. Contagens por STATUS ATUAL do lead (mesma regra
-// do card "Leads Qualificados" da plataforma): qualificado = EM_ANDAMENTO + VENDIDO + PERDIDO
-// (quem foi vendido ou perdido continua qualificado), perdido = PERDIDO, ganho = VENDIDO.
-export type OwnerTenantCard = {
+// O que ACONTECEU numa empresa em um mês (Painel do Dono): leads que entraram, que se
+// qualificaram pela 1ª vez (Em andamento/Vendido/Perdido) e que foram ganhos/perdidos no mês.
+// Valores (R$) = valor da negociação ou, na falta, o orçado no lead.
+export type OwnerMonthMetrics = {
+    leads: number;
+    qualified: number;
+    won: number;
+    lost: number;
+    wonValue: number;
+    lostValue: number;
+};
+
+export type OwnerMonthlyTenantCard = {
     tenantId: string;
     name: string;
     domain: string;
     status: "ACTIVE" | "INACTIVE";
-    leadsCount: number;
-    qualifiedLeadsCount: number;
-    lostLeadsCount: number;
-    wonLeadsCount: number;
-    // Soma dos valores (R$) dos leads ganhos e perdidos. Por lead vale o valor da negociação
-    // (definido ao fechar) e, se não houver, o valor orçado no lead.
-    wonValue: number;
-    lostValue: number;
+    current: OwnerMonthMetrics;
+    previous: OwnerMonthMetrics;
+};
+
+export type OwnerTenantCardsSummary = {
+    // "YYYY-MM"
+    month: string;
+    previousMonth: string;
+    cards: OwnerMonthlyTenantCard[];
+};
+
+export type StageChannelRow = {
+    label: string;
+    leads: number;
+    qualified: number;
+    won: number;
+    lost: number;
+};
+
+export type StageChannelTables = {
+    stages: StageChannelRow[];
+    channels: StageChannelRow[];
+};
+
+export type ClientUserActivityItem = {
+    userId: string;
+    name: string;
+    email: string;
+    profile: "TENANT_ADMIN" | "MANAGER" | "USER";
+    status: "ACTIVE" | "INACTIVE";
+    accessCount: number;
+    leadActionsCount: number;
+    lastActivityAt: Date | null;
+};
+
+// Frequência dos clientes: uma linha por empresa (somando os usuários) que abre os usuários.
+export type ClientTenantActivityItem = {
+    tenantId: string;
+    name: string;
+    accessCount: number;
+    leadActionsCount: number;
+    lastActivityAt: Date | null;
+    users: ClientUserActivityItem[];
+};
+
+export type ClientActivitySummary = {
+    periodDays: number;
+    tenants: ClientTenantActivityItem[];
 };
 
 export type AnalystActivityItem = {

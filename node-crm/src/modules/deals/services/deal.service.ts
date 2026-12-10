@@ -156,6 +156,12 @@ const moveLeadStatus = async (
         throw new BusinessRuleError("Lead já finalizado.");
     }
 
+    // Saiu de "Sem contato", não volta mais. Entre Não atende e Em andamento é livre, e de
+    // qualquer coluna aberta pode ir direto para Vendido ou Perdido (finais).
+    if (data.status === "SEM_CONTATO" && lead.status !== "SEM_CONTATO") {
+        throw new BusinessRuleError("O lead não pode voltar para \"Sem contato\".");
+    }
+
     if (SIMPLE_LEAD_STATUSES.includes(data.status)) {
         const updated = await leadRepository.updateStatus(
             leadId,
@@ -171,14 +177,6 @@ const moveLeadStatus = async (
         }
 
         return { leadStatus: updated.status, budgetValue: updated.budgetValue, deal: null };
-    }
-
-    // Vendido/Perdido exigem passar por Em andamento primeiro — não é permitido pular
-    // direto de Sem contato/Não atende pra uma negociação fechada.
-    if (lead.status !== "EM_ANDAMENTO") {
-        throw new BusinessRuleError(
-            "Mova o Lead para \"Em andamento\" antes de marcar como Vendido ou Perdido.",
-        );
     }
 
     // Leads sem empresa conhecida (ex.: vindos do widget do site, onde só se coleta a

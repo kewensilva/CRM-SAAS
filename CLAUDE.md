@@ -523,6 +523,36 @@ eventos como `LeadCreated`/`DealWon`/`UserCreated` que a esta altura já têm or
     disparo por Vendido (valor) e por lead novo do site (GCLID), filtro de Origem, registro FAILED com
     motivo. **Nenhum envio real ao Google foi feito ainda.**
 
-`angular-crm/` já tem várias páginas construídas (login, dashboard Owner/Tenant, CRM, Leads,
-Oportunidades, Relatórios, Empresas, Configurações, Motivos, Cadastros, Acessos) — a nota
-anterior de "frontend ainda não iniciado" ficou desatualizada e foi removida.
+- **Pacote final (dez/2026, etapas 1–6)** — decisões confirmadas uma a uma com o usuário:
+  - **Quadro de leads**: saiu de Sem contato não volta (`deal.service` > moveLeadStatus, e o Kanban
+    bloqueia o drop); Não atende ⇄ Em andamento livre; qualquer aberto → Vendido/Perdido direto
+    (não exige mais passar por Em andamento); Vendido/Perdido finais. Publica `LeadStatusChanged`.
+  - **Observações viraram histórico**: model imutável `LeadNote` (`GET/POST /leads/:id/notes`);
+    `Lead.notes` foi removido e as observações existentes migram como primeiro item (migration
+    `20261210120000_lead_notes_and_activity_notes`, que copia antes de apagar a coluna). A mensagem
+    do widget também vira uma `LeadNote`. `Activity.notes` (observação da atividade) é novo.
+  - **Dashboard do cliente**: `GET /dashboard/opportunities` (cálculo puro em
+    `dashboard/services/opportunity-indicators.ts`) — novas oportunidades, esquecidas (só Não
+    atende há >48h sem atividade/observação), sem atividades (= Sem contato), atividades
+    atrasadas/hoje/futuras, cada uma com o período anterior (estado reconstruído pelo histórico).
+    Tabelas Etapas/Canais (`stage-channel-tables`). Menu: Painel → CRM | Marketing (GA4, saiu de
+    Relatórios); "CRM" virou **Atividades** (calendário semana/mês, `/crm` redireciona).
+  - **Oportunidades**: lista de todos os leads com busca, filtro de status, ordenação e Excel.
+  - **Painel do Dono**: cards por empresa ativa com seletor de mês e comparação com o anterior
+    (`GET /dashboard/owner/tenants?month=`; conta o que ACONTECEU no mês — entrou, qualificou pela
+    1ª vez, fechou — flecha = bom/ruim, não direção); Etapas/Canais somados com seletor de empresa
+    (`/dashboard/owner/stages-channels`); frequência de clientes por empresa
+    (`/dashboard/owner/clients`, componente `shared/components/client-activity`, também usado no
+    painel inicial do Analista via `/dashboard/analyst/clients`, só as empresas dele).
+  - **Chamados**: tipo Erro/Solicitação (antigos = Solicitação) e e-mail de destino por cliente
+    (`Settings.supportEmail`, `GET/PUT /settings/support-email`, só Analista/Owner dentro da base
+    — middleware `require-delegated-access`; vazio = `SUPPORT_TICKET_EMAIL`; preenchido = só ele).
+    Migration `20261211120000_support_ticket_type_and_email`.
+  - **Motivos de perda** (menu próprio, `/reports/lost-reasons` + `/export`, `TENANT_ADMIN` — inclui
+    Analista e Owner dentro da base): perdas pela data em que foram para Perdido (Brasília),
+    agrupadas por `Deal.lostReason`, filtro por vendedor (responsável pela negociação), Excel com
+    abas Resumo e Leads perdidos. Data de fechamento centralizada em `leads/utils/lead-closing.ts`.
+
+`angular-crm/` já tem várias páginas construídas (login, dashboard Owner/Tenant/Analista,
+Atividades, Marketing, Leads, Oportunidades, Relatórios, Motivos de perda, Chamados, Empresas,
+Configurações, Motivos, Cadastros, Acessos).

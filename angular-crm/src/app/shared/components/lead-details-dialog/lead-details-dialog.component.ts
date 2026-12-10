@@ -5,18 +5,23 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { DealsService } from '../../../core/deals/deals.service';
 import { LeadsService } from '../../../core/leads/leads.service';
 import { ProductsService } from '../../../core/products/products.service';
-import { Lead, LeadHistoryEntry } from '../../../models/lead.model';
+import { Lead } from '../../../models/lead.model';
 import { Product } from '../../../models/product.model';
 import { formatLeadFonte } from '../../utils/lead-source.util';
+import { LeadActivitiesComponent } from './lead-activities/lead-activities.component';
+import { LeadNotesComponent } from './lead-notes/lead-notes.component';
 
 export interface LeadDetailsDialogData {
   lead: Lead;
 }
+
+// Modal largo em 2 colunas: dados do lead | observações, histórico e atividades. Use sempre
+// esta configuração ao abrir o dialog.
+export const LEAD_DETAILS_DIALOG_CONFIG = { width: '1120px', maxWidth: '96vw', maxHeight: '92vh' };
 
 const STATUS_LABELS: Record<Lead['status'], string> = {
   SEM_CONTATO: 'Sem contato',
@@ -36,7 +41,8 @@ const STATUS_LABELS: Record<Lead['status'], string> = {
     MatDialogModule,
     MatFormFieldModule,
     MatInputModule,
-    MatProgressSpinnerModule,
+    LeadActivitiesComponent,
+    LeadNotesComponent,
   ],
   templateUrl: './lead-details-dialog.component.html',
   styleUrl: './lead-details-dialog.component.scss',
@@ -47,8 +53,6 @@ export class LeadDetailsDialogComponent implements OnInit {
   readonly saveError = signal<string | null>(null);
   readonly saved = signal(false);
 
-  readonly history = signal<LeadHistoryEntry[]>([]);
-  readonly historyLoading = signal(true);
   readonly products = signal<Product[]>([]);
 
   readonly form;
@@ -67,7 +71,6 @@ export class LeadDetailsDialogComponent implements OnInit {
       name: [this.lead.name],
       email: [this.lead.email ?? ''],
       phone: [this.lead.phone ?? ''],
-      notes: [this.lead.notes ?? ''],
     });
 
     this.valueForm = this.formBuilder.group({
@@ -77,14 +80,6 @@ export class LeadDetailsDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.leadsService.history(this.lead.id).subscribe({
-      next: (entries) => {
-        this.history.set(entries);
-        this.historyLoading.set(false);
-      },
-      error: () => this.historyLoading.set(false),
-    });
-
     // Só pra resolver o nome do produto vinculado ao Deal (se algum) — ver productLabel.
     if (this.lead.deal?.productId) {
       this.productsService.list().subscribe({
@@ -92,14 +87,6 @@ export class LeadDetailsDialogComponent implements OnInit {
         error: () => this.products.set([]),
       });
     }
-  }
-
-  statusLabelFor(status: Lead['status'] | null): string {
-    return status ? STATUS_LABELS[status] : 'Criação';
-  }
-
-  changedByLabel(entry: LeadHistoryEntry): string {
-    return entry.changedByUser?.name ?? 'Integração automática';
   }
 
   get statusLabel(): string {
@@ -151,21 +138,19 @@ export class LeadDetailsDialogComponent implements OnInit {
     this.saveError.set(null);
     this.saved.set(false);
 
-    const { name, email, phone, notes } = this.form.getRawValue();
+    const { name, email, phone } = this.form.getRawValue();
 
     this.leadsService
       .update(this.lead.id, {
         name: name ?? undefined,
         email: email || undefined,
         phone: phone || undefined,
-        notes: notes || undefined,
       })
       .subscribe({
         next: (updated) => {
           this.lead.name = updated.name;
           this.lead.email = updated.email;
           this.lead.phone = updated.phone;
-          this.lead.notes = updated.notes;
           this.saving.set(false);
           this.saved.set(true);
         },

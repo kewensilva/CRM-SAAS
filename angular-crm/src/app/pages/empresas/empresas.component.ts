@@ -1,7 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
@@ -21,10 +24,25 @@ import {
 
 const DISPLAYED_COLUMNS = ['name', 'tradeName', 'domain', 'status', 'actions'];
 
+type StatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+
+// Busca sem diferenciar maiúsculas nem acentos ("agencia" encontra "Agência").
+const normalize = (value: string | null | undefined): string =>
+  (value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 @Component({
   selector: 'app-empresas',
   standalone: true,
-  imports: [MatButtonModule, MatDialogModule, MatIconModule, MatTableModule, MatTooltipModule],
+  imports: [
+    MatButtonModule,
+    MatButtonToggleModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatTableModule,
+    MatTooltipModule,
+  ],
   templateUrl: './empresas.component.html',
   styleUrl: './empresas.component.scss',
 })
@@ -35,6 +53,26 @@ export class EmpresasComponent implements OnInit {
   readonly errorMessage = signal<string | null>(null);
   readonly togglingId = signal<string | null>(null);
   readonly accessingId = signal<string | null>(null);
+  readonly searchTerm = signal('');
+  readonly statusFilter = signal<StatusFilter>('ALL');
+
+  // Busca por nome, nome fantasia ou domínio + filtro de status; ativas sempre primeiro.
+  readonly visibleTenants = computed(() => {
+    const term = normalize(this.searchTerm().trim());
+    const status = this.statusFilter();
+
+    return this.tenants()
+      .filter((tenant) => status === 'ALL' || tenant.status === status)
+      .filter(
+        (tenant) =>
+          !term ||
+          [tenant.name, tenant.tradeName, tenant.domain].some((field) => normalize(field).includes(term)),
+      )
+      .sort(
+        (a, b) =>
+          Number(b.status === 'ACTIVE') - Number(a.status === 'ACTIVE') || a.name.localeCompare(b.name, 'pt-BR'),
+      );
+  });
 
   constructor(
     private readonly tenantsService: TenantsService,

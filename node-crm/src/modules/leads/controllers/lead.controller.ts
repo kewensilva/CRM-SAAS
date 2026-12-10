@@ -7,7 +7,7 @@ import { leadExportService } from "../services/lead-export.service";
 import { leadImportService } from "../services/lead-import.service";
 import { leadImportTemplateService } from "../services/lead-import-template.service";
 import { leadService } from "../services/lead.service";
-import { createLeadSchema, exportLeadsSchema, updateLeadSchema } from "../validators/lead.validator";
+import { createLeadNoteSchema, createLeadSchema, exportLeadsSchema, updateLeadSchema } from "../validators/lead.validator";
 
 const create = async (req: Request, res: Response) => {
     const parsed = createLeadSchema.safeParse(req.body);
@@ -128,6 +128,38 @@ const history = async (req: Request, res: Response) => {
     return res.status(200).json({ success: true, data: entries });
 };
 
+const listNotes = async (req: Request, res: Response) => {
+    const notes = await leadService.listNotes(
+        req.params.id as string,
+        req.auth.tenantId as string,
+        req.auth.userId,
+        req.auth.profile,
+    );
+
+    return res.status(200).json({ success: true, data: notes });
+};
+
+const addNote = async (req: Request, res: Response) => {
+    const parsed = createLeadNoteSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+        throw new ValidationError(
+            "Dados inválidos.",
+            parsed.error.issues.map((issue) => ({ field: String(issue.path[0] ?? "body"), message: issue.message })),
+        );
+    }
+
+    const note = await leadService.addNote(
+        req.params.id as string,
+        req.auth.tenantId as string,
+        parsed.data.content,
+        req.auth.userId,
+        req.auth.profile,
+    );
+
+    return res.status(201).json({ success: true, data: note });
+};
+
 const importTemplate = async (_req: Request, res: Response) => {
     const buffer = await leadImportTemplateService.buildTemplateWorkbook();
 
@@ -145,6 +177,8 @@ export const leadController = {
     list,
     update,
     history,
+    listNotes,
+    addNote,
     importFile,
     importTemplate,
     exportFile,

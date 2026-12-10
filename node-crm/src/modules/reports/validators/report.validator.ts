@@ -52,3 +52,8 @@ export const reportPeriodQuerySchema = z
     );
 
 export type ReportPeriodQuery = z.infer<typeof reportPeriodQuerySchema>;
+
+// Filtro opcional por vendedor do relatório de motivos de perda (o período usa o schema acima).
+export const lostReasonsFilterSchema = z.object({
+    sellerId: z.uuid("Vendedor inválido.").optional(),
+});

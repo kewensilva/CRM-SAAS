@@ -1,0 +1,42 @@
+<section class="notes">
+  <h3 class="notes__title">Observações e histórico</h3>
+
+  <div class="notes__new">
+    <mat-form-field appearance="fill" floatLabel="always" subscriptSizing="dynamic">
+      <mat-label>Nova observação</mat-label>
+      <textarea matInput rows="3" [formControl]="noteControl" placeholder="Ex.: Cliente pediu retorno na sexta à tarde"></textarea>
+    </mat-form-field>
+    <div class="notes__actions">
+      <button type="button" mat-flat-button color="primary" [disabled]="saving() || !noteControl.value.trim()" (click)="saveNote()">
+        {{ saving() ? 'Salvando...' : 'Salvar observação' }}
+      </button>
+    </div>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="notes__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="notes__hint">Carregando histórico...</p>
+  } @else {
+    <ol class="timeline">
+      @for (item of timeline(); track item.id) {
+        <li class="timeline__item timeline__item--{{ item.kind }}">
+          <span class="timeline__dot" aria-hidden="true">
+            <mat-icon>{{ item.kind === 'note' ? 'sticky_note_2' : 'swap_horiz' }}</mat-icon>
+          </span>
+          <div class="timeline__body">
+            <strong>{{ item.title }}</strong>
+            @if (item.content) {
+              <p class="timeline__content">{{ item.content }}</p>
+            }
+            <span class="timeline__meta">{{ item.author }} · {{ item.date | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        </li>
+      } @empty {
+        <li class="notes__hint">Nenhum registro ainda.</li>
+      }
+    </ol>
+  }
+</section>

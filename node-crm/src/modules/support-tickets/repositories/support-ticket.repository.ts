@@ -6,7 +6,7 @@ const LIST_LIMIT = 100;
 
 const create = (tenantId: string, createdByUserId: string, data: CreateSupportTicketDTO): Promise<SupportTicket> => {
     return prisma.supportTicket.create({
-        data: { tenantId, createdByUserId, title: data.title, message: data.message },
+        data: { tenantId, createdByUserId, type: data.type, title: data.title, message: data.message },
     });
 };
 

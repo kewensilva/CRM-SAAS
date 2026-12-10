@@ -1,0 +1,45 @@
+<div class="tenant-cards">
+  @for (view of views(); track view.card.tenantId) {
+    <article class="tenant-card">
+      <header class="tenant-card__header">
+        <div class="tenant-card__identity">
+          <h3 class="tenant-card__name">{{ view.card.name }}</h3>
+          <span class="tenant-card__domain">{{ view.card.domain }}</span>
+        </div>
+      </header>
+
+      <dl class="tenant-card__stats">
+        @for (stat of view.stats; track stat.title) {
+          <div class="tenant-stat" [class]="'tenant-stat--' + stat.tone" [matTooltip]="stat.hint ?? ''">
+            <dt>{{ stat.title }}</dt>
+            <dd class="tenant-stat__row">
+              <span class="tenant-stat__value">{{ stat.count.value }}</span>
+              <ng-container [ngTemplateOutlet]="trend" [ngTemplateOutletContext]="{ $implicit: stat.count, money: false }" />
+            </dd>
+            @if (stat.money) {
+              <dd class="tenant-stat__row">
+                <span class="tenant-stat__money">{{ formatCurrency(stat.money.value) }}</span>
+                <ng-container [ngTemplateOutlet]="trend" [ngTemplateOutletContext]="{ $implicit: stat.money, money: true }" />
+              </dd>
+            }
+          </div>
+        }
+      </dl>
+    </article>
+  }
+</div>
+
+<ng-template #trend let-comparison let-money="money">
+  <span
+    class="trend"
+    [class.trend--good]="comparison.good === true"
+    [class.trend--bad]="comparison.good === false"
+    [matTooltip]="trendLabel(comparison, money)"
+    [attr.aria-label]="trendLabel(comparison, money)"
+  >
+    {{ comparison.percent }}%
+    @if (comparison.good !== null) {
+      <mat-icon>{{ comparison.good ? 'arrow_upward' : 'arrow_downward' }}</mat-icon>
+    }
+  </span>
+</ng-template>

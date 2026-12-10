@@ -1,0 +1,24 @@
+<div class="marketing">
+  <div class="marketing__toolbar">
+    <div>
+      <h1 class="marketing__title">Marketing</h1>
+      <p class="marketing__hint">Visitas do site do cliente, direto do Google Analytics.</p>
+    </div>
+    <form class="marketing__period" [formGroup]="periodForm" (submit)="$event.preventDefault()">
+      <label class="marketing__date">
+        <span>De</span>
+        <input type="date" formControlName="startDate" [max]="periodForm.controls.endDate.value" />
+      </label>
+      <label class="marketing__date">
+        <span>Até</span>
+        <input type="date" formControlName="endDate" [min]="periodForm.controls.startDate.value" />
+      </label>
+    </form>
+  </div>
+
+  @if (periodError()) {
+    <p class="marketing__error" role="alert">{{ periodError() }}</p>
+  }
+
+  <app-google-analytics-report [period]="period()" />
+</div>
